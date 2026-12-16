@@ -11,6 +11,7 @@ import AppCommands from "../../../commands/AppCommands.js";
 import { AddIconTextButton } from "../../../core/controls/buttons/IconButton.js";
 import Action from "@web-atoms/core/dist/view-model/Action.js";
 import NamespaceEditorPage from "../editor/NamespaceEditorPage.js";
+import { toFileSize } from "../../../core/NumberFormats.js";
 
 export default class NamespaceListPage extends MasterDetailPage {
 
@@ -49,13 +50,17 @@ export default class NamespaceListPage extends MasterDetailPage {
                     <a
                         data-click-event="route"
                         text={item.id}
-                        href={AppCommands.buckets.displayRoute({ ns: item.id})}
+                        href={AppCommands.buckets.displayRoute({ namespace: item.name})}
                         />
-                    <label text={item.name}/>
+                    <a
+                        data-click-event="route"
+                        text={item.name}
+                        href={AppCommands.buckets.displayRoute({ namespace: item.name })}
+                        />
                     <label
                         style-color={item.isReady ? "" : "red"}
                         text={item.isReady ? "Ready" : "Not Ready"}/>
-                    <label text={item.size}/>
+                    <label text={ toFileSize(item.size)}/>
                 </div>}
                 />
             </div>

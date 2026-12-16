@@ -14,8 +14,15 @@ export default class AppCommands extends Commands {
     })
 
     static buckets = Command.create({
-        route: "/ns/{ns}",
+        route: "/ns/{namespace}",
+        routeOrder: 100,
         openPage: () => import("../pages/buckets/list/BucketList.js")
+    });
+
+    static bucketFiles = Command.create({
+        route: "/ns/{namespace}/{bucket}",
+        routeOrder: 10,
+        openPage: () => import("../pages/files/list/BucketFileList.js")
     });
 
     static imports = Command.create({

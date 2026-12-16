@@ -1,32 +1,36 @@
 import XNode from "@web-atoms/core/dist/core/XNode.js";
 import { ContentPage } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.js";
 import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
-import { Bucket, IBucket, IBucketFile } from "../../../model/model.js";
+import { BucketFile, IBucket, IBucketFile, INamespace } from "../../../model/model.js";
 import InfiniteRepeater from "../../../core/controls/repeater/InfiniteRepeater.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import EntityService from "../../../core/EntityService.js";
 import { Sql } from "../../../core/Sql.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
-import { CacheTTL } from "../../../core/CacheTTL.js";
+import BucketService from "../../../services/bucket/BucketService.js";
+import { toFileSize } from "../../../core/NumberFormats.js";
 
-const cacheSeconds = CacheTTL.seconds.oneDay;
-const cacheVersion = "c1";
-
-export default class ObjectListPage extends ContentPage<{ bucketID }> {
+export default class ObjectListPage extends ContentPage<{ namespace, bucket }> {
 
     bucket: IBucket;
+
+    namespace: INamespace;
 
     items: IBucketFile[] = [];
 
     search = "";
 
-    @Inject private entityService: EntityService;
+    @Inject
+    private entityService: EntityService;
+
+    @Inject
+    private bucketService: BucketService;
     
     async init() {
 
-        this.bucket = await this.loadBucket();
+        this.bucket = await this.bucketService.bucketFrom(this.parameters.namespace, this.parameters.bucket);
 
-        this.title = this.bucket.namespace.name + "/" + this.bucket.name;
+        this.title = this.parameters.namespace + "/" + this.parameters.bucket;
 
         this.headerRenderer = () => <div>
             <div>
@@ -51,19 +55,10 @@ export default class ObjectListPage extends ContentPage<{ bucketID }> {
                 itemRenderer={(item: IBucketFile) => <div>
                     <label text={item.bucketFileID}/>
                     <label text={item.path}/>
-                    <label text={item.size}/>
+                    <label text={ toFileSize(item.size) } />
                 </div>}
                 />
         </div>;
-    }
-
-    loadBucket() {
-        return this.entityService.query(Bucket)
-            .where({ bucketID: this.parameters.bucketID }, (p) => (x) => x.bucketID === p.bucketID)
-            .firstOrDefault({
-                cacheSeconds,
-                cacheVersion
-            });
     }
 
     loadItems({
@@ -71,10 +66,10 @@ export default class ObjectListPage extends ContentPage<{ bucketID }> {
         search,
         cancelToken
     }) {
-        let q = this.entityService.query(Bucket);
+        let q = this.entityService.query(BucketFile);
         if(search) {
             search = search + "%";
-            q = q.where({ search}, (p) => (x) => Sql.text.like(x.name, p.search) );
+            q = q.where({ search}, (p) => (x) => Sql.text.like(x.path, p.search) );
         }
         return q.toPage({ start, size: 25, cancelToken});
     }
