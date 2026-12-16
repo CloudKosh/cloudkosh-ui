@@ -1,0 +1,16 @@
+.import-page {
+
+    .source-editor {
+        &:not([data-type=s3]) {
+            & .s3 {
+                display: none;
+            }
+        }
+
+        &:not([data-type=scp]) {
+            & .scp {
+                display: none;
+            }
+        }
+    }
+}

@@ -12,6 +12,8 @@ import Form from "@web-atoms/web-controls/dist/basic/Form.js";
 import AppForm from "../../../core/controls/app-form/AppForm.js";
 import Select from "@web-atoms/web-controls/dist/basic/Select.js";
 
+import "./NamespaceEditorPage.local.css";
+
 export default class NamespaceEditorPage extends ContentPage<INamespace> {
 
     model: INamespace;
@@ -19,6 +21,8 @@ export default class NamespaceEditorPage extends ContentPage<INamespace> {
     @Inject private entityService: EntityService;
 
     async init() {
+
+        this.element.className = "namespace-editor-page";
 
         this.model = this.parameters?.id ? { ... this.parameters } : Namespace.create({});
 
@@ -59,7 +63,7 @@ export default class NamespaceEditorPage extends ContentPage<INamespace> {
                         <label text={x.endpoint || x.region}/>
                         <label text={x.accessKeyID}/>
                     </div>}
-                    inlineAddRenderer={(item) => <AppForm>
+                    inlineAddRenderer={(item) => <AppForm data-type={Bind.source(item, (x) => x.source.type)}>
                         <FormField label="Type">
                             <Select
                                 items={NamespaceStorageTypeArray}
@@ -69,23 +73,36 @@ export default class NamespaceEditorPage extends ContentPage<INamespace> {
                         <FormField label="Name">
                             <input value={Bind.sourceTwoWays(item, (x) => x.source.name)}/>
                         </FormField>
-                        <FormField label="Bucket">
+                        <FormField label="Folder Prefix">
+                            <input value={Bind.sourceTwoWays(item, (x) => x.source.folder)}/>
+                        </FormField>
+                        <FormField class="s3" label="Bucket">
                             <input value={Bind.sourceTwoWays(item, (x) => x.source.bucket)}/>
                         </FormField>
-                        <FormField label="Root">
-                            <input value={Bind.sourceTwoWays(item, (x) => x.source.root)}/>
-                        </FormField>
-                        <FormField label="Region">
+                        <FormField class="s3" label="Region">
                             <input placeholder="us-east-1" value={Bind.sourceTwoWays(item, (x) => x.source.region)}/>
                         </FormField>
-                        <FormField label="Endpoint">
+                        <FormField class="s3" label="Endpoint">
                             <input placeholder="for non aws storage only" value={Bind.sourceTwoWays(item, (x) => x.source.endpoint)}/>
                         </FormField>
-                        <FormField label="Access Key ID">
+                        <FormField class="s3" label="Access Key ID">
                             <input value={Bind.sourceTwoWays(item, (x) => x.source.accessKeyID)}/>
                         </FormField>
-                        <FormField label="Secret Access Key">
+                        <FormField class="s3" label="Secret Access Key">
                             <input value={Bind.sourceTwoWays(item, (x) => x.source.secretAccessKey)}/>
+                        </FormField>
+
+                        <FormField class="scp" label="Host">
+                            <input placeholder="host/ip" value={Bind.sourceTwoWays(item, (x) => x.source.host)}/>
+                        </FormField>
+                        <FormField class="scp" label="Port">
+                            <input placeholder="22" value={Bind.sourceTwoWays(item, (x) => x.source.port)}/>
+                        </FormField>
+                        <FormField class="scp" label="Username">
+                            <input value={Bind.sourceTwoWays(item, (x) => x.source.username)}/>
+                        </FormField>
+                        <FormField class="scp" label="Password">
+                            <input type="password" value={Bind.sourceTwoWays(item, (x) => x.source.password)}/>
                         </FormField>
                     </AppForm>}
                     />

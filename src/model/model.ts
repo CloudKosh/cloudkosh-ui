@@ -11,7 +11,7 @@ export interface IAccessToken extends IClrEntity {
 	userID?: number;
 	namespaceID?: number | null;
 	bucketID?: number | null;
-	secretHash?: string;
+	encryptedSecret?: string;
 	title?: string | null;
 	description?: string | null;
 	dateCreated?: DateTime;
@@ -28,7 +28,7 @@ export const AccessToken: IModel<IAccessToken,any,any> = new Model<IAccessToken>
 [
 "tokenID"
 ],
-{ dateCreated: new DefaultFactory(() => new DateTime()),active: false },
+{ encryptedSecret: "",dateCreated: new DefaultFactory(() => new DateTime()),active: false },
 {
 "name": "access_tokens",
 "keys": [
@@ -56,9 +56,13 @@ export const AccessToken: IModel<IAccessToken,any,any> = new Model<IAccessToken>
 "dataType": "BigInt"
 },
 {
-"name": "secretHash",
-"type": "Buffer",
-"dataType": "ByteArray"
+"name": "encryptedSecret",
+"type": "string",
+"dataType": "Char",
+"default": [
+"encryptedSecret",
+"\"\""
+]
 },
 {
 "name": "title",
@@ -195,7 +199,7 @@ export interface IBucket extends IClrEntity {
 	readonly bucketID?: number;
 	namespaceID?: number;
 	name?: string;
-	host?: string;
+	host?: string | null;
 	dateCreated?: DateTime;
 	size?: number;
 	namespace?: INamespace;
@@ -209,7 +213,7 @@ export const Bucket: IModel<IBucket,any,any> = new Model<IBucket>(
 [
 "bucketID"
 ],
-{ name: "",host: "",dateCreated: new DefaultFactory(() => new DateTime()),size: 0 },
+{ name: "",dateCreated: new DefaultFactory(() => new DateTime()),size: 0 },
 {
 "name": "buckets",
 "keys": [
@@ -305,8 +309,10 @@ export interface IBucketFile extends IClrEntity {
 	path?: string;
 	contentType?: string;
 	size?: number;
+	etag?: string | null;
 	dateCreated?: DateTime;
 	dateUpdated?: DateTime;
+	deleteAfter?: DateTime | null;
 	readonly depth?: number;
 	bucket?: IBucket;
 	versions?: ICollection<IBucketFileVersion>;
@@ -365,6 +371,15 @@ export const BucketFile: IModel<IBucketFile,any,any> = new Model<IBucketFile>(
 ]
 },
 {
+"name": "etag",
+"type": "string",
+"dataType": "Char",
+"default": [
+"etag",
+"\"\""
+]
+},
+{
 "name": "dateCreated",
 "type": "DateTime",
 "dataType": "DateTime",
@@ -379,6 +394,15 @@ export const BucketFile: IModel<IBucketFile,any,any> = new Model<IBucketFile>(
 "dataType": "DateTime",
 "default": [
 "dateUpdated",
+"new DefaultFactory(() => new DateTime())"
+]
+},
+{
+"name": "deleteAfter",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"deleteAfter",
 "new DefaultFactory(() => new DateTime())"
 ]
 },
@@ -764,27 +788,33 @@ modelEntitySchemas["LoginSession"] = LoginSession;
 
 export interface IImportTask extends IClrEntity {
 	readonly taskID?: number;
+	destNamespaceID?: number;
 	destBucketID?: number | null;
-	destNamespaceID?: number | null;
 	status?: "started" | "failed" | "completed";
 	nextToken?: string | null;
-	sourceType?: "s3" | "azure-blob" | "cloud-kosh-ns" | "cloud-kosh-bucket";
-	root?: string | null;
+	sourceType?: "s3" | "scp" | "disk" | "azure-blob" | "cloud-kosh-ns" | "cloud-kosh-bucket";
+	folder?: string | null;
 	encryptedConnectionString?: string | null;
 	bucket?: string | null;
 	region?: string | null;
 	endpoint?: string | null;
 	accessKeyID?: string | null;
 	encryptedSecretAccessKey?: string | null;
+	host?: string | null;
+	port?: number | null;
+	username?: string | null;
+	encryptedPassword?: string | null;
 	container?: string | null;
 	objectsImported?: number;
 	sizeImported?: number;
 	dateCreated?: DateTime;
 	dateUpdated?: DateTime;
+	lastError?: string | null;
 	connectionString?: string;
 	secretAccessKey?: string;
-	destBucket?: IBucket;
+	password?: string;
 	destNamespace?: INamespace;
+	destBucket?: IBucket;
 }
 
 export const ImportTaskStatusArray = [
@@ -805,6 +835,14 @@ export const ImportTaskSourceTypeArray = [
 {
 "label": "s3",
 "value": "s3"
+},
+{
+"label": "scp",
+"value": "scp"
+},
+{
+"label": "disk",
+"value": "disk"
 },
 {
 "label": "azure-blob",
@@ -838,12 +876,12 @@ export const ImportTask: IModel<IImportTask,any,any> = new Model<IImportTask>(
 ],
 "properties": [
 {
-"name": "destBucketID",
+"name": "destNamespaceID",
 "type": "number",
 "dataType": "BigInt"
 },
 {
-"name": "destNamespaceID",
+"name": "destBucketID",
 "type": "number",
 "dataType": "BigInt"
 },
@@ -876,11 +914,11 @@ export const ImportTask: IModel<IImportTask,any,any> = new Model<IImportTask>(
 ]
 },
 {
-"name": "root",
+"name": "folder",
 "type": "string",
 "dataType": "Char",
 "default": [
-"root",
+"folder",
 "\"\""
 ]
 },
@@ -939,6 +977,42 @@ export const ImportTask: IModel<IImportTask,any,any> = new Model<IImportTask>(
 ]
 },
 {
+"name": "host",
+"type": "string",
+"dataType": "Char",
+"default": [
+"host",
+"\"\""
+]
+},
+{
+"name": "port",
+"type": "number",
+"dataType": "Int",
+"default": [
+"port",
+"0"
+]
+},
+{
+"name": "username",
+"type": "string",
+"dataType": "Char",
+"default": [
+"username",
+"\"\""
+]
+},
+{
+"name": "encryptedPassword",
+"type": "string",
+"dataType": "Char",
+"default": [
+"encryptedPassword",
+"\"\""
+]
+},
+{
 "name": "container",
 "type": "string",
 "dataType": "Char",
@@ -982,19 +1056,18 @@ export const ImportTask: IModel<IImportTask,any,any> = new Model<IImportTask>(
 "dateUpdated",
 "new DefaultFactory(() => new DateTime())"
 ]
+},
+{
+"name": "lastError",
+"type": "string",
+"dataType": "Char",
+"default": [
+"lastError",
+"\"\""
+]
 }
 ],
 "relations": [
-{
-"name": "destBucket",
-"fkMap": [
-{
-"fk": "destBucketID",
-"relatedKey": "bucketID"
-}
-],
-"relatedName": "Bucket"
-},
 {
 "name": "destNamespace",
 "fkMap": [
@@ -1004,6 +1077,16 @@ export const ImportTask: IModel<IImportTask,any,any> = new Model<IImportTask>(
 }
 ],
 "relatedName": "Namespace"
+},
+{
+"name": "destBucket",
+"fkMap": [
+{
+"fk": "destBucketID",
+"relatedKey": "bucketID"
+}
+],
+"relatedName": "Bucket"
 }
 ]
 }
@@ -1038,7 +1121,7 @@ export const Namespace: IModel<INamespace,any,any> = new Model<INamespace>(
 "name": "id",
 "type": "number",
 "generated": "identity",
-"dataType": "Char"
+"dataType": "BigInt"
 }
 ],
 "properties": [
@@ -1134,10 +1217,12 @@ modelEntitySchemas["Namespace"] = Namespace;
 export interface INamespaceContent extends IClrEntity {
 	readonly contentID?: number;
 	namespaceID?: number;
-	sha256?: string;
+	sha256?: string | null;
 	size?: number;
+	ready?: boolean;
 	stale?: boolean;
 	keyPath?: string;
+	dateCreated?: DateTime;
 	namespace?: INamespace;
 	fileBlocks?: ICollection<IFileBlock>;
 	fileVersionBlocks?: ICollection<IFileVersionBlock>;
@@ -1149,7 +1234,7 @@ export const NamespaceContent: IModel<INamespaceContent,any,any> = new Model<INa
 [
 "contentID"
 ],
-{ size: 0,stale: false,keyPath: "" },
+{ size: 0,ready: false,stale: false,keyPath: "",dateCreated: new DefaultFactory(() => new DateTime()) },
 {
 "name": "namespace_contents",
 "keys": [
@@ -1181,6 +1266,15 @@ export const NamespaceContent: IModel<INamespaceContent,any,any> = new Model<INa
 ]
 },
 {
+"name": "ready",
+"type": "boolean",
+"dataType": "Boolean",
+"default": [
+"ready",
+"false"
+]
+},
+{
 "name": "stale",
 "type": "boolean",
 "dataType": "Boolean",
@@ -1197,6 +1291,15 @@ export const NamespaceContent: IModel<INamespaceContent,any,any> = new Model<INa
 "default": [
 "keyPath",
 "\"\""
+]
+},
+{
+"name": "dateCreated",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"dateCreated",
+"new DefaultFactory(() => new DateTime())"
 ]
 }
 ],
@@ -1240,13 +1343,19 @@ export interface INamespaceStorage extends IClrEntity {
 	name?: string;
 	readPriority?: number;
 	writePriority?: number;
-	type?: "s3" | "disk";
+	type?: "s3" | "scp" | "disk" | "azure-blob" | "cloud-kosh-ns" | "cloud-kosh-bucket";
 	bucket?: string;
-	root?: string | null;
+	folder?: string | null;
 	endpoint?: string | null;
 	region?: string | null;
 	accessKeyID?: string | null;
 	encryptedSecretAccessKey?: string | null;
+	host?: string | null;
+	port?: number | null;
+	username?: string | null;
+	encryptedPassword?: string | null;
+	password?: string | null;
+	lastSync?: DateTime | null;
 	secretAccessKey?: string;
 	namespace?: INamespace;
 	storageContents?: ICollection<IStorageContent>;
@@ -1258,8 +1367,24 @@ export const NamespaceStorageTypeArray = [
 "value": "s3"
 },
 {
+"label": "scp",
+"value": "scp"
+},
+{
 "label": "disk",
 "value": "disk"
+},
+{
+"label": "azure-blob",
+"value": "azure-blob"
+},
+{
+"label": "cloud-kosh-ns",
+"value": "cloud-kosh-ns"
+},
+{
+"label": "cloud-kosh-bucket",
+"value": "cloud-kosh-bucket"
 }
 ];
 
@@ -1334,12 +1459,12 @@ export const NamespaceStorage: IModel<INamespaceStorage,any,any> = new Model<INa
 ]
 },
 {
-"name": "root",
+"name": "folder",
 "type": "string",
 "dataType": "Char",
 "length": 200,
 "default": [
-"root",
+"folder",
 "\"\""
 ]
 },
@@ -1381,6 +1506,51 @@ export const NamespaceStorage: IModel<INamespaceStorage,any,any> = new Model<INa
 "default": [
 "encryptedSecretAccessKey",
 "\"\""
+]
+},
+{
+"name": "host",
+"type": "string",
+"dataType": "Char",
+"default": [
+"host",
+"\"\""
+]
+},
+{
+"name": "port",
+"type": "number",
+"dataType": "Int",
+"default": [
+"port",
+"0"
+]
+},
+{
+"name": "username",
+"type": "string",
+"dataType": "Char",
+"default": [
+"username",
+"\"\""
+]
+},
+{
+"name": "encryptedPassword",
+"type": "string",
+"dataType": "Char",
+"default": [
+"encryptedPassword",
+"\"\""
+]
+},
+{
+"name": "lastSync",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"lastSync",
+"new DefaultFactory(() => new DateTime())"
 ]
 }
 ],
@@ -1526,6 +1696,54 @@ export const StorageContent: IModel<IStorageContent,any,any> = new Model<IStorag
 }
 );
 modelEntitySchemas["StorageContent"] = StorageContent;
+
+export interface IRateLimitToken extends IClrEntity {
+	readonly tokenID?: number;
+	groupName?: string;
+	lockTokenTTL?: DateTime | null;
+}
+
+export const RateLimitToken: IModel<IRateLimitToken,any,any> = new Model<IRateLimitToken>(
+"RateLimitToken",
+[
+"tokenID"
+],
+{ groupName: "" },
+{
+"name": "rate_limit_tokens",
+"keys": [
+{
+"name": "tokenID",
+"type": "number",
+"generated": "identity",
+"dataType": "BigInt"
+}
+],
+"properties": [
+{
+"name": "groupName",
+"type": "string",
+"dataType": "Char",
+"length": 50,
+"default": [
+"groupName",
+"\"\""
+]
+},
+{
+"name": "lockTokenTTL",
+"type": "DateTime",
+"dataType": "DateTimeOffset",
+"default": [
+"lockTokenTTL",
+"new DefaultFactory(() => new DateTime())"
+]
+}
+],
+"relations": []
+}
+);
+modelEntitySchemas["RateLimitToken"] = RateLimitToken;
 
 export interface IUser extends IClrEntity {
 	readonly userID?: number;

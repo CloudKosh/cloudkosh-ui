@@ -12,6 +12,8 @@ import Action from "@web-atoms/core/dist/view-model/Action.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import EntityService from "../../../core/EntityService.js";
 
+import "./ImportPage.local.css";
+
 export default class ImportPage extends PopupWindowPage {
 
     model = ImportTask.create({
@@ -23,8 +25,11 @@ export default class ImportPage extends PopupWindowPage {
     private entityService: EntityService;
 
     async init() {
+
+        this.element.className = "import-page";
+
         this.renderer = <div>
-            <AppForm>
+            <AppForm data-type={Bind.oneWay(() => this.model.sourceType)}>
                 <FormField label="Namespace">
                     <NamespaceDropDown
                         value={Bind.twoWaysImmediate(() => this.model.destNamespaceID)}
@@ -65,49 +70,51 @@ export default class ImportPage extends PopupWindowPage {
                         />
                 </FormField>
                 <FormField
-                    style-display={Bind.oneWay(() =>
-                        this.model.sourceType === "s3"
-                    )}
+                    class="s3"
                     label="Region">
                     <input
                         value={Bind.twoWaysImmediate(() => this.model.region)}
                         />
                 </FormField>
                 <FormField
-                    style-display={Bind.oneWay(() =>
-                        this.model.sourceType === "s3"
-                    )}
+                    class="s3"
                     label="Endpoint">
                     <input
                         value={Bind.twoWaysImmediate(() => this.model.endpoint)}
                         />
                 </FormField>
                 <FormField
-                    style-display={Bind.oneWay(() =>
-                        this.model.sourceType === "s3"
-                    )}
+                    class="s3"
                     label="Access Key ID">
                     <input
                         value={Bind.twoWaysImmediate(() => this.model.accessKeyID)}
                         />
                 </FormField>
                 <FormField
-                    style-display={Bind.oneWay(() =>
-                        this.model.sourceType === "s3"
-                    )}
+                    class="s3"
                     label="Secret Access Key">
                     <input
                         value={Bind.twoWaysImmediate(() => this.model.secretAccessKey)}
                         />
                 </FormField>
                 <FormField
-                    style-display={Bind.oneWay(() =>
-                        this.model.sourceType === "s3"
-                    )}
+                    class="s3"
                     label="Bucket">
                     <input
                         value={Bind.twoWaysImmediate(() => this.model.bucket)}
                         />
+                </FormField>
+                <FormField class="scp" label="Host">
+                    <input placeholder="host/ip" value={Bind.twoWaysImmediate(() => this.model.host)}/>
+                </FormField>
+                <FormField class="scp" label="Port">
+                    <input placeholder="22" value={Bind.twoWaysImmediate(() => this.model.port)}/>
+                </FormField>
+                <FormField class="scp" label="Username">
+                    <input value={Bind.twoWaysImmediate(() => this.model.username)}/>
+                </FormField>
+                <FormField class="scp" label="Password">
+                    <input type="password" value={Bind.twoWaysImmediate(() => this.model.password)}/>
                 </FormField>
                 <FormField label="">
                     <SaveIconTextButton
