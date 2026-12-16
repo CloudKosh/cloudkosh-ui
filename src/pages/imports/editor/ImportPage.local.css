@@ -1,6 +1,6 @@
 .import-page {
 
-    .source-editor {
+    [data-type] {
         &:not([data-type=s3]) {
             & .s3 {
                 display: none;
