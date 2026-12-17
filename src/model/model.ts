@@ -1356,6 +1356,7 @@ export interface INamespaceStorage extends IClrEntity {
 	encryptedPassword?: string | null;
 	password?: string | null;
 	privateKey?: string | null;
+	dateUpdated?: DateTime | null;
 	lastSync?: DateTime | null;
 	secretAccessKey?: string;
 	namespace?: INamespace;

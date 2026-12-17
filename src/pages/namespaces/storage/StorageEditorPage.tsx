@@ -9,6 +9,7 @@ import { SaveIconTextButton } from "../../../core/controls/buttons/IconButton.js
 import Action from "@web-atoms/core/dist/view-model/Action.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import EntityService from "../../../core/EntityService.js";
+import DateTime from "@web-atoms/date-time/dist/DateTime.js";
 
 export default class StorageEditorPage extends PopupWindowPage {
 
@@ -105,6 +106,7 @@ export default class StorageEditorPage extends PopupWindowPage {
         close: true
     })
     async save() {
+        this.model.dateUpdated = DateTime.now;
         await this.entityService.save(this.model, (c) => c);
         return this.model;
     }
