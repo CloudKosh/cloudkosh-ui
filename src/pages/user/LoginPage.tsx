@@ -21,7 +21,9 @@ export default class LoginPage extends ContentPage {
                     label="Email Address"
                     required={true}
                     error={Bind.oneWay(() => /\@/i.test(this.model.emailAddress) ? "" : "Email is required")}>
-                    <input type="email" value={Bind.twoWaysImmediate(() => this.model.emailAddress)}/>
+                    <input
+                        autofocus={true}
+                        type="email" value={Bind.twoWaysImmediate(() => this.model.emailAddress)}/>
                 </FormField>
                 <FormField label="">
                     <button data-submit-event="do-login">Request Login Code</button>
@@ -66,7 +68,10 @@ export default class LoginPage extends ContentPage {
                     label="Verification Code"
                     required={true}
                     error={Bind.oneWay(() => this.model.code ? "" : "Code is required")}>
-                    <input type="tel" value={Bind.twoWaysImmediate(() => this.model.code)}/>
+                    <input
+                        autofocus={true}
+                        type="tel"
+                        value={Bind.twoWaysImmediate(() => this.model.code)}/>
                 </FormField>
                 <FormField label="">
                     <button data-submit-event="do-login">Login</button>
