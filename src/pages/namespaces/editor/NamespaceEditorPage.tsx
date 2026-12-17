@@ -3,7 +3,7 @@ import { INamespace, INamespaceStorage, INamespaceUser, Namespace, NamespaceStor
 import XNode from "@web-atoms/core/dist/core/XNode.js";
 import FormField from "@web-atoms/web-controls/dist/basic/FormField.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
-import { SaveIconTextButton } from "../../../core/controls/buttons/IconButton.js";
+import { EditIconButton, SaveIconTextButton } from "../../../core/controls/buttons/IconButton.js";
 import Action from "@web-atoms/core/dist/view-model/Action.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import EntityService from "../../../core/EntityService.js";
@@ -13,6 +13,8 @@ import AppForm from "../../../core/controls/app-form/AppForm.js";
 import Select from "@web-atoms/web-controls/dist/basic/Select.js";
 
 import "./NamespaceEditorPage.local.css";
+import PageNavigator from "@web-atoms/web-controls/dist/PageNavigator.js";
+import StorageEditorPage from "../storage/StorageEditorPage.js";
 
 export default class NamespaceEditorPage extends ContentPage<INamespace> {
 
@@ -62,6 +64,11 @@ export default class NamespaceEditorPage extends ContentPage<INamespace> {
                         <label text={x.bucket}/>
                         <label text={x.endpoint || x.region}/>
                         <label text={x.accessKeyID}/>
+                        <menu>
+                            <EditIconButton
+                                data-click-event="edit-storage"
+                                />
+                        </menu>
                     </div>}
                     inlineAddRenderer={(item) => <AppForm data-type={Bind.source(item, (x) => x.source.type)}>
                         <FormField label="Type">
@@ -118,5 +125,13 @@ export default class NamespaceEditorPage extends ContentPage<INamespace> {
     async saveModel() {
         await this.entityService.save(this.model, (c) => c.include((x) => x.storages));
         return this.model;
+    }
+
+    @Action({ onEvent: "edit-storage"})
+    async editStorage(model) {
+        const settings = await PageNavigator.pushPageForResult(StorageEditorPage, model);
+        for(const [key, value] of Object.entries(settings)) {
+            model[key] = value;
+        }
     }
 }
