@@ -15,7 +15,7 @@ import Select from "@web-atoms/web-controls/dist/basic/Select.js";
 import "./NamespaceEditorPage.local.css";
 import PageNavigator from "@web-atoms/web-controls/dist/PageNavigator.js";
 import StorageEditorPage from "../storage/StorageEditorPage.js";
-import { toFileSize } from "../../../core/NumberFormats.js";
+import { toFileSize, toKMBString } from "../../../core/NumberFormats.js";
 
 export default class NamespaceEditorPage extends ContentPage<INamespace> {
 
@@ -63,7 +63,7 @@ export default class NamespaceEditorPage extends ContentPage<INamespace> {
                         <label text={x.name}/>
                         <label text={x.type}/>
                         <label text={x.bucket}/>
-                        <label text={toFileSize(x.blocks)}/>
+                        <label text={toKMBString(x.blocks)}/>
                         <label text={toFileSize(x.size)}/>
                         <label text={x.endpoint || x.region}/>
                         <label text={x.accessKeyID}/>
