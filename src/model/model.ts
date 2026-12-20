@@ -795,6 +795,7 @@ export interface IImportTask extends IClrEntity {
 	sourceType?: "s3" | "scp" | "disk" | "azure-blob" | "cloud-kosh-ns" | "cloud-kosh-bucket";
 	folder?: string | null;
 	encryptedConnectionString?: string | null;
+	encryptedPrivateKey?: string | null;
 	bucket?: string | null;
 	region?: string | null;
 	endpoint?: string | null;
@@ -813,6 +814,7 @@ export interface IImportTask extends IClrEntity {
 	connectionString?: string;
 	secretAccessKey?: string;
 	password?: string;
+	privateKey?: string;
 	destNamespace?: INamespace;
 	destBucket?: IBucket;
 }
@@ -928,6 +930,15 @@ export const ImportTask: IModel<IImportTask,any,any> = new Model<IImportTask>(
 "dataType": "Char",
 "default": [
 "encryptedConnectionString",
+"\"\""
+]
+},
+{
+"name": "encryptedPrivateKey",
+"type": "string",
+"dataType": "Char",
+"default": [
+"encryptedPrivateKey",
 "\"\""
 ]
 },
@@ -1099,11 +1110,16 @@ export interface INamespace extends IClrEntity {
 	description?: string | null;
 	dateCreated?: DateTime;
 	isReady?: boolean;
+	blocks?: number;
 	size?: number;
 	accessTokens?: ICollection<IAccessToken>;
 	buckets?: ICollection<IBucket>;
 	contents?: ICollection<INamespaceContent>;
 	importTasks?: ICollection<IImportTask>;
+	logItems?: ICollection<ILogItem>;
+	metricItems?: ICollection<IMetricItem>;
+	serverMetrics?: ICollection<IServerMetric>;
+	containerMetrics?: ICollection<IContainerMetric>;
 	storages?: ICollection<INamespaceStorage>;
 	namespaceUsers?: ICollection<INamespaceUser>;
 }
@@ -1113,7 +1129,7 @@ export const Namespace: IModel<INamespace,any,any> = new Model<INamespace>(
 [
 "id"
 ],
-{ name: "",dateCreated: new DefaultFactory(() => new DateTime()),isReady: false,size: 0 },
+{ name: "",dateCreated: new DefaultFactory(() => new DateTime()),isReady: false,blocks: 0,size: 0 },
 {
 "name": "namespaces",
 "keys": [
@@ -1163,6 +1179,15 @@ export const Namespace: IModel<INamespace,any,any> = new Model<INamespace>(
 ]
 },
 {
+"name": "blocks",
+"type": "number",
+"dataType": "BigInt",
+"default": [
+"blocks",
+"0"
+]
+},
+{
 "name": "size",
 "type": "number",
 "dataType": "BigInt",
@@ -1198,6 +1223,30 @@ export const Namespace: IModel<INamespace,any,any> = new Model<INamespace>(
 "relatedName": "ImportTask"
 },
 {
+"name": "logItems",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "LogItem"
+},
+{
+"name": "metricItems",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "MetricItem"
+},
+{
+"name": "serverMetrics",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "ServerMetric"
+},
+{
+"name": "containerMetrics",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "ContainerMetric"
+},
+{
 "name": "storages",
 "isCollection": true,
 "isInverse": true,
@@ -1213,6 +1262,683 @@ export const Namespace: IModel<INamespace,any,any> = new Model<INamespace>(
 }
 );
 modelEntitySchemas["Namespace"] = Namespace;
+
+export interface ILogItem extends IClrEntity {
+	readonly logItemID?: number;
+	namespaceID?: number;
+	serverID?: string | null;
+	hostName?: string | null;
+	serverGroup?: string | null;
+	containerID?: string | null;
+	container?: string | null;
+	serverIP?: string | null;
+	dateCreated?: DateTime;
+	time?: DateTime | null;
+	type?: string | null;
+	action?: string | null;
+	status?: string | null;
+	title?: string | null;
+	userAgent?: string | null;
+	ipAddress?: string | null;
+	url?: string | null;
+	appName?: string | null;
+	appServerID?: string | null;
+	requestHostName?: string | null;
+	error?: string | null;
+	at?: string | null;
+	details?: string | null;
+	lines?: string | null;
+	namespace?: INamespace;
+}
+
+export const LogItem: IModel<ILogItem,any,any> = new Model<ILogItem>(
+"LogItem",
+[
+"logItemID"
+],
+{ dateCreated: new DefaultFactory(() => new DateTime()) },
+{
+"name": "log_items",
+"keys": [
+{
+"name": "logItemID",
+"type": "number",
+"generated": "identity",
+"dataType": "BigInt"
+}
+],
+"properties": [
+{
+"name": "namespaceID",
+"type": "number",
+"dataType": "BigInt"
+},
+{
+"name": "serverID",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"serverID",
+"\"\""
+]
+},
+{
+"name": "hostName",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"hostName",
+"\"\""
+]
+},
+{
+"name": "serverGroup",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"serverGroup",
+"\"\""
+]
+},
+{
+"name": "containerID",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"containerID",
+"\"\""
+]
+},
+{
+"name": "container",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"container",
+"\"\""
+]
+},
+{
+"name": "serverIP",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"serverIP",
+"\"\""
+]
+},
+{
+"name": "dateCreated",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"dateCreated",
+"new DefaultFactory(() => new DateTime())"
+]
+},
+{
+"name": "time",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"time",
+"new DefaultFactory(() => new DateTime())"
+]
+},
+{
+"name": "type",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"type",
+"\"\""
+]
+},
+{
+"name": "action",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"action",
+"\"\""
+]
+},
+{
+"name": "status",
+"type": "string",
+"dataType": "Char",
+"length": 20,
+"default": [
+"status",
+"\"\""
+]
+},
+{
+"name": "title",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"title",
+"\"\""
+]
+},
+{
+"name": "userAgent",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"userAgent",
+"\"\""
+]
+},
+{
+"name": "ipAddress",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"ipAddress",
+"\"\""
+]
+},
+{
+"name": "url",
+"type": "string",
+"dataType": "Char",
+"default": [
+"url",
+"\"\""
+]
+},
+{
+"name": "appName",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"appName",
+"\"\""
+]
+},
+{
+"name": "appServerID",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"appServerID",
+"\"\""
+]
+},
+{
+"name": "requestHostName",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"requestHostName",
+"\"\""
+]
+},
+{
+"name": "error",
+"type": "string",
+"dataType": "Char",
+"default": [
+"error",
+"\"\""
+]
+},
+{
+"name": "at",
+"type": "string",
+"dataType": "Char",
+"default": [
+"at",
+"\"\""
+]
+},
+{
+"name": "details",
+"type": "string",
+"dataType": "Char",
+"default": [
+"details",
+"\"\""
+]
+},
+{
+"name": "lines",
+"type": "string",
+"dataType": "Char",
+"default": [
+"lines",
+"\"\""
+]
+}
+],
+"relations": [
+{
+"name": "namespace",
+"fkMap": [
+{
+"fk": "namespaceID",
+"relatedKey": "id"
+}
+],
+"relatedName": "Namespace"
+}
+]
+}
+);
+modelEntitySchemas["LogItem"] = LogItem;
+
+export interface IMetricItem extends IClrEntity {
+	readonly metricItemID?: number;
+	namespaceID?: number;
+	serverID?: string | null;
+	hostName?: string | null;
+	serverGroup?: string | null;
+	containerID?: string | null;
+	container?: string | null;
+	serverIP?: string | null;
+	dateCreated?: DateTime;
+	time?: DateTime | null;
+	state?: string | null;
+	status?: string | null;
+	storage?: string | null;
+	nCpu?: string | null;
+	cpu?: number | null;
+	memory?: number | null;
+	namespace?: INamespace;
+}
+
+export const MetricItem: IModel<IMetricItem,any,any> = new Model<IMetricItem>(
+"MetricItem",
+[
+"metricItemID"
+],
+{ dateCreated: new DefaultFactory(() => new DateTime()) },
+{
+"name": "metric_items",
+"keys": [
+{
+"name": "metricItemID",
+"type": "number",
+"generated": "identity",
+"dataType": "BigInt"
+}
+],
+"properties": [
+{
+"name": "namespaceID",
+"type": "number",
+"dataType": "BigInt"
+},
+{
+"name": "serverID",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"serverID",
+"\"\""
+]
+},
+{
+"name": "hostName",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"hostName",
+"\"\""
+]
+},
+{
+"name": "serverGroup",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"serverGroup",
+"\"\""
+]
+},
+{
+"name": "containerID",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"containerID",
+"\"\""
+]
+},
+{
+"name": "container",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"container",
+"\"\""
+]
+},
+{
+"name": "serverIP",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"serverIP",
+"\"\""
+]
+},
+{
+"name": "dateCreated",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"dateCreated",
+"new DefaultFactory(() => new DateTime())"
+]
+},
+{
+"name": "time",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"time",
+"new DefaultFactory(() => new DateTime())"
+]
+},
+{
+"name": "state",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"state",
+"\"\""
+]
+},
+{
+"name": "status",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"status",
+"\"\""
+]
+},
+{
+"name": "storage",
+"type": "string",
+"dataType": "BigInt",
+"default": [
+"storage",
+"\"\""
+]
+},
+{
+"name": "nCpu",
+"type": "string",
+"dataType": "Int",
+"default": [
+"nCpu",
+"\"\""
+]
+},
+{
+"name": "cpu",
+"type": "number",
+"dataType": "Float",
+"default": [
+"cpu",
+"0"
+]
+},
+{
+"name": "memory",
+"type": "number",
+"dataType": "BigInt",
+"default": [
+"memory",
+"0"
+]
+}
+],
+"relations": [
+{
+"name": "namespace",
+"fkMap": [
+{
+"fk": "namespaceID",
+"relatedKey": "id"
+}
+],
+"relatedName": "Namespace"
+}
+]
+}
+);
+modelEntitySchemas["MetricItem"] = MetricItem;
+
+export interface IServerMetric extends IClrEntity {
+	namespaceID?: number;
+	serverHost?: string;
+	status?: string | null;
+	cpu?: number | null;
+	memory?: number | null;
+	dateUpdated?: DateTime;
+	namespace?: INamespace;
+	containers?: ICollection<IContainerMetric>;
+}
+
+export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetric>(
+"ServerMetric",
+[
+"namespaceID",
+"serverHost"
+],
+{ dateUpdated: new DefaultFactory(() => new DateTime()) },
+{
+"name": "server_metrics",
+"keys": [
+{
+"name": "namespaceID",
+"type": "number",
+"dataType": "BigInt"
+},
+{
+"name": "serverHost",
+"type": "string",
+"dataType": "Char",
+"length": 200
+}
+],
+"properties": [
+{
+"name": "status",
+"type": "string",
+"dataType": "Char",
+"length": 50,
+"default": [
+"status",
+"\"\""
+]
+},
+{
+"name": "cpu",
+"type": "number",
+"dataType": "Double",
+"default": [
+"cpu",
+"0"
+]
+},
+{
+"name": "memory",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memory",
+"0"
+]
+},
+{
+"name": "dateUpdated",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"dateUpdated",
+"new DefaultFactory(() => new DateTime())"
+]
+}
+],
+"relations": [
+{
+"name": "namespace",
+"fkMap": [
+{
+"fk": "namespaceID",
+"relatedKey": "id"
+}
+],
+"relatedName": "Namespace"
+},
+{
+"name": "containers",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "ContainerMetric"
+}
+]
+}
+);
+modelEntitySchemas["ServerMetric"] = ServerMetric;
+
+export interface IContainerMetric extends IClrEntity {
+	namespaceID?: number;
+	container?: string;
+	serverHost?: string;
+	status?: string | null;
+	cpu?: number | null;
+	memory?: number | null;
+	dateUpdated?: DateTime;
+	namespace?: INamespace;
+	server?: IServerMetric;
+}
+
+export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<IContainerMetric>(
+"ContainerMetric",
+[
+"namespaceID",
+"container",
+"serverHost"
+],
+{ dateUpdated: new DefaultFactory(() => new DateTime()) },
+{
+"name": "container_metrics",
+"keys": [
+{
+"name": "namespaceID",
+"type": "number",
+"dataType": "BigInt"
+},
+{
+"name": "container",
+"type": "string",
+"dataType": "Char",
+"length": 200
+},
+{
+"name": "serverHost",
+"type": "string",
+"dataType": "Char",
+"length": 200
+}
+],
+"properties": [
+{
+"name": "status",
+"type": "string",
+"dataType": "Char",
+"length": 50,
+"default": [
+"status",
+"\"\""
+]
+},
+{
+"name": "cpu",
+"type": "number",
+"dataType": "Double",
+"default": [
+"cpu",
+"0"
+]
+},
+{
+"name": "memory",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memory",
+"0"
+]
+},
+{
+"name": "dateUpdated",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"dateUpdated",
+"new DefaultFactory(() => new DateTime())"
+]
+}
+],
+"relations": [
+{
+"name": "namespace",
+"fkMap": [
+{
+"fk": "namespaceID",
+"relatedKey": "id"
+}
+],
+"relatedName": "Namespace"
+},
+{
+"name": "server",
+"fkMap": [
+{
+"fk": "namespaceID",
+"relatedKey": "namespaceID"
+},
+{
+"fk": "serverHost",
+"relatedKey": "serverHost"
+}
+],
+"relatedName": "ServerMetric"
+}
+]
+}
+);
+modelEntitySchemas["ContainerMetric"] = ContainerMetric;
 
 export interface INamespaceContent extends IClrEntity {
 	readonly contentID?: number;
@@ -1352,15 +2078,17 @@ export interface INamespaceStorage extends IClrEntity {
 	encryptedSecretAccessKey?: string | null;
 	host?: string | null;
 	port?: number | null;
-	blocks?: number | null;
-	size?: number | null;
 	username?: string | null;
 	encryptedPassword?: string | null;
-	password?: string | null;
-	privateKey?: string | null;
-	dateUpdated?: DateTime | null;
+	encryptedPrivateKey?: string | null;
+	dateCreated?: DateTime;
+	dateUpdated?: DateTime;
 	lastSync?: DateTime | null;
+	blocks?: number;
+	size?: number;
 	secretAccessKey?: string;
+	password?: string;
+	privateKey?: string;
 	namespace?: INamespace;
 	storageContents?: ICollection<IStorageContent>;
 }
@@ -1397,7 +2125,7 @@ export const NamespaceStorage: IModel<INamespaceStorage,any,any> = new Model<INa
 [
 "storageID"
 ],
-{ name: "",readPriority: 0,writePriority: 0,type: "s3",bucket: "" },
+{ name: "",readPriority: 0,writePriority: 0,type: "s3",bucket: "",dateCreated: new DefaultFactory(() => new DateTime()),dateUpdated: new DefaultFactory(() => new DateTime()),blocks: 0,size: 0 },
 {
 "name": "namespace_storages",
 "keys": [
@@ -1549,12 +2277,57 @@ export const NamespaceStorage: IModel<INamespaceStorage,any,any> = new Model<INa
 ]
 },
 {
+"name": "encryptedPrivateKey",
+"type": "string",
+"dataType": "Char",
+"default": [
+"encryptedPrivateKey",
+"\"\""
+]
+},
+{
+"name": "dateCreated",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"dateCreated",
+"new DefaultFactory(() => new DateTime())"
+]
+},
+{
+"name": "dateUpdated",
+"type": "DateTime",
+"dataType": "DateTime",
+"default": [
+"dateUpdated",
+"new DefaultFactory(() => new DateTime())"
+]
+},
+{
 "name": "lastSync",
 "type": "DateTime",
 "dataType": "DateTime",
 "default": [
 "lastSync",
 "new DefaultFactory(() => new DateTime())"
+]
+},
+{
+"name": "blocks",
+"type": "number",
+"dataType": "BigInt",
+"default": [
+"blocks",
+"0"
+]
+},
+{
+"name": "size",
+"type": "number",
+"dataType": "BigInt",
+"default": [
+"size",
+"0"
 ]
 }
 ],

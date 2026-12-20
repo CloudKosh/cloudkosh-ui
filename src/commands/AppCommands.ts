@@ -30,6 +30,11 @@ export default class AppCommands extends Commands {
         openPage: () => import("../pages/imports/list/ImportListPage.js")
     })
 
+    static metrics = Command.create({
+        route: "/metrics",
+        openPage: () => import("../pages/metrics/list/MetricsPage.js")
+    })
+
     static namespaces = Command.create({
         route: "/namespaces",
         openPage: () => import("../pages/namespaces/list/NamespaceListPage.js")

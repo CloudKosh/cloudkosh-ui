@@ -11,6 +11,7 @@
    "terminal.integrated.defaultProfile.windows": "PowerShell",
     "cSpell.words": [
         "cloudkosh",
+        "esmpack",
         "kosh"
     ],
     "js/ts.preferences.importModuleSpecifierEnding": "js",
