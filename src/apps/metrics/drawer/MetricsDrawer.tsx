@@ -33,7 +33,7 @@ export default class MetricsDrawer extends Drawer {
                     value={Bind.twoWaysImmediate(() => this.namespaceID)}
                     />
                 <AtomRepeater
-                    items={Bind.oneWay(() => this.metricService.loadServers(this.namespaceID) )}
+                    items={Bind.oneWayAsync((c, e, cancelToken) => this.metricService.loadServers(this.namespaceID, cancelToken) )}
                     itemRenderer={(server) => <div
                         styler-display="grid"
                         styler-grid-template-columns="1fr auto"

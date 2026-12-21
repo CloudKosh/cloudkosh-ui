@@ -41,7 +41,8 @@ export default class AppDrawer extends Drawer {
                         />                    
                     <MenuItem
                         label="Metrics"
-                        commandLink={AppCommands.metrics.displayRoute({})}
+                        href="/metrics"
+                        target="_metrics"
                         />                    
                 </ExpanderMenu>
                  <ExpanderMenu isExpanded={true}>
