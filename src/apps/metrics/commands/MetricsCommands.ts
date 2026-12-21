@@ -9,7 +9,7 @@ export default class MetricsCommands extends Commands {
     })
     
     static containerMetrics = Command.create({
-        route: "/metrics/{serverHost}/{*container}",
+        route: "/metrics/{serverID}/{*container}",
         openPage: () => import("../pages/container/ContainerLogsPage.js")
     })
 }

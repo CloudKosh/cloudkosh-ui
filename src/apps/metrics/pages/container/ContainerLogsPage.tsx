@@ -6,6 +6,8 @@ import { ILogItem, LogItem } from "../../../../model/model.js";
 import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
 import DateTime from "@web-atoms/date-time/dist/DateTime.js";
 import Terminal from "../../../../core/terminal/Terminal.js";
+import Bind from "@web-atoms/core/dist/core/Bind.js";
+import LogNode from "./LogNode.js";
 
 export default class ContainerLogsPage extends ContentPage<{ serverID, container }> {
 
@@ -18,17 +20,20 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
 
     private items = [] as ILogItem[];
     
+    private repeater: AtomRepeater;
 
     async init() {
 
 
         this.renderer = <div>
-            <pre>
+            <div>
                 <AtomRepeater
+                    presenter={Bind.presenter((c) => this.repeater = c)}
                     items={this.items}
                     itemRenderer={(x) => this.logItemRenderer(x)}
+                    styler-font-family="monospace"
                     />
-            </pre>
+            </div>
         </div>
 
         this.pre = this.element.querySelector("pre");
@@ -42,22 +47,24 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
         const json = this.parseJson(x.lines ??= "");
 
         if(json) {
-            return <div>
-                <time text={DateTime.from(x.time).time}/>
-                { ... Object.entries(json).map(([key,value]) =>
-                    <span>
-                        <label text={key}/>
-                        <span text="="/>
-                        <label text={value}/>
-                    </span>
-                )}
+            return <div styler-display="grid">
+                <time
+                    styler-grid-column="1"
+                    text={DateTime.from(x.time).time}/>
+                <LogNode
+                    styler-grid-column="2"
+                    json={json}/>
             </div>;
         }
 
         
-        return <div>
-            <time text={DateTime.from(x.time).time}/>
-            <div innerHTML={Terminal.parse(x.lines ?? "")}></div>
+        return <div styler-display="grid">
+            <time
+                styler-grid-column="1"
+                text={DateTime.from(x.time).time}/>
+            <div
+                styler-grid-column="2"
+                innerHTML={Terminal.parse(x.lines ?? "")}></div>
         </div>;
     }
 
@@ -83,7 +90,14 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
             items.items = items.items.reverse();
         }
 
+        const last = items.items.at(-1);
+        this.lastID = last.logItemID;
+
         this.items.addAll(items.items);
+
+        setTimeout(() => {
+            this.repeater.elementForItem(last).scrollIntoView();
+        }, 10);
 
         setTimeout(() => this.loadItems().catch(console.error), 5000);
     }
@@ -107,47 +121,47 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
 
         try {
             let json = JSON.parse(s);
-
-            if(Array.isArray(json)) {
-                json = { items: json };
-            }
-
-            return this.flatten(json, {});
+            return json;
         } catch {
             return;
         }
     }
 
-    flatten(json: any, target = {}, prefix = "") {
+    // flatten(json: any, target = {}, prefix = "") {
 
-        if(Array.isArray(json)) {
+    //     if(Array.isArray(json)) {
 
-            let i = 0;
-            for(const item of json) {
-                this.flatten(item, target, `${prefix}[${i++}]`);
-            }
+    //         let i = 0;
+    //         for(const item of json) {
+    //             const keyLabel = `${prefix}[${i++}]`;
+    //             if(typeof item === "object" && Array.isArray(item)) {
+    //                 this.flatten(item, target, keyLabel);
+    //                 continue;
+    //             }
+    //             target[keyLabel] = item;
+    //         }
 
-            return target;
-        }
+    //         return target;
+    //     }
 
-        for(const [key, value] of Object.entries(json) ) {
+    //     for(const [key, value] of Object.entries(json) ) {
 
-            const keyLabel = prefix ? `${prefix}.${key}` : key;
+    //         const keyLabel = prefix ? `${prefix}.${key}` : key;
 
-            if(value === null) {
-                target[keyLabel] = null;
-                continue;
-            }
+    //         if(value === null) {
+    //             target[keyLabel] = null;
+    //             continue;
+    //         }
 
-            if(Array.isArray(value) || typeof value === "object") {
-                this.flatten(value, target, `${keyLabel}`)
-                continue;
-            }
+    //         if(typeof value === "object" && Array.isArray(value)) {
+    //             this.flatten(value, target, `${keyLabel}`)
+    //             continue;
+    //         }
 
-            target[keyLabel] = value;
+    //         target[keyLabel] = value;
 
-        }
+    //     }
 
-        return target;
-    }
+    //     return target;
+    // }
 }

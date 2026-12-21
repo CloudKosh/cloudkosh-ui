@@ -2,5 +2,6 @@
 declare namespace JSX {
     interface IntrinsicElements {
         "flex-row": any;
+        "log-node": any;
     }
 }
