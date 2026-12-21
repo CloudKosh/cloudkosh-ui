@@ -43,7 +43,7 @@ export default class MetricService {
     async loadContainers() {
         const servers = await this.entityService.query(ServerMetric)
             .include((x) => x.containers)
-            .toArray();
+            .toArray({ hideActivityIndicator: true });
 
         for(const server of servers) {
             let s = this.serverMap.get(server.serverID);

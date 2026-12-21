@@ -24,6 +24,7 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
 
     async init() {
 
+        this.title = `${this.parameters.serverID}/${this.parameters.container}`;
 
         this.renderer = <div>
             <div>
@@ -68,39 +69,49 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
 
     async loadItems() {
         const { serverID, container } = this.parameters;
-        const { lastID } = this;
+        for(;;) {
+            let { lastID } = this;
 
-        let q = this.entityService.query(LogItem);
+            let q = this.entityService.query(LogItem);
 
-        q = q.where({ serverID, container}, (p) => (x) => x.container === p.container && x.serverID === p.serverID);
-        
-        const items = lastID
-            ? await q.where({ lastID }, (p) => (x) => x.logItemID > p.lastID).orderBy((x) => x.logItemID).toPage({ size: 500 })
-            : await q.orderByDescending((x) => x.logItemID).toPage({ size: 100 });
+            q = q.where({ serverID, container}, (p) => (x) => x.container === p.container && x.serverID === p.serverID);
 
-        // if(lastID) {
-        //     this.items.addAll(items.items);
-        // } else {
-        //     this.items.addAll(items.items.reverse());
-        // }
+            let size = 500;
+            const hideActivityIndicator = true;
 
-        if(!lastID) {
-            items.items = items.items.reverse();
+            if(lastID) {
+                q = q.where({ lastID }, (p) => (x) => x.logItemID > p.lastID);
+            } else {
+                size = 100;
+            }
+            
+            const items = lastID
+                ? await q.orderBy((x) => x.logItemID).toPage({ size, hideActivityIndicator })
+                : await q.orderByDescending((x) => x.logItemID).toPage({ size, hideActivityIndicator });
+
+            if(!lastID) {
+                items.items = items.items.reverse();
+            }
+
+            let more = items.more && lastID;
+
+            if(!items.items?.length) {
+                break;
+            }
+
+            const last = items.items.at(-1);
+            this.lastID = lastID = last.logItemID;
+
+            this.items.addAll(items.items);
+            setTimeout(() => {
+                this.repeater.elementForItem(last).scrollIntoView();
+            }, 10);
+
+            if(!more) {
+                break;
+            }
         }
 
-        if(!items.items?.length) {
-            setTimeout(() => this.loadItems().catch(console.error), 5000);
-            return;
-        }
-
-        const last = items.items.at(-1);
-        this.lastID = last.logItemID;
-
-        this.items.addAll(items.items);
-
-        setTimeout(() => {
-            this.repeater.elementForItem(last).scrollIntoView();
-        }, 10);
 
         setTimeout(() => this.loadItems().catch(console.error), 5000);
     }
