@@ -47,25 +47,23 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
         const json = this.parseJson(x.lines ??= "");
 
         if(json) {
-            return <div styler-display="grid">
+            return <log-item>
                 <time
-                    styler-grid-column="1"
                     text={DateTime.from(x.time).time}/>
                 <LogNode
-                    styler-grid-column="2"
                     json={json}/>
-            </div>;
+            </log-item>;
         }
 
         
-        return <div styler-display="grid">
+        return <log-item>
             <time
                 styler-grid-column="1"
                 text={DateTime.from(x.time).time}/>
             <div
                 styler-grid-column="2"
                 innerHTML={Terminal.parse(x.lines ?? "")}></div>
-        </div>;
+        </log-item>;
     }
 
     async loadItems() {
@@ -86,8 +84,13 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
         //     this.items.addAll(items.items.reverse());
         // }
 
-        if(lastID) {
+        if(!lastID) {
             items.items = items.items.reverse();
+        }
+
+        if(!items.items?.length) {
+            setTimeout(() => this.loadItems().catch(console.error), 5000);
+            return;
         }
 
         const last = items.items.at(-1);
@@ -126,42 +129,4 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
             return;
         }
     }
-
-    // flatten(json: any, target = {}, prefix = "") {
-
-    //     if(Array.isArray(json)) {
-
-    //         let i = 0;
-    //         for(const item of json) {
-    //             const keyLabel = `${prefix}[${i++}]`;
-    //             if(typeof item === "object" && Array.isArray(item)) {
-    //                 this.flatten(item, target, keyLabel);
-    //                 continue;
-    //             }
-    //             target[keyLabel] = item;
-    //         }
-
-    //         return target;
-    //     }
-
-    //     for(const [key, value] of Object.entries(json) ) {
-
-    //         const keyLabel = prefix ? `${prefix}.${key}` : key;
-
-    //         if(value === null) {
-    //             target[keyLabel] = null;
-    //             continue;
-    //         }
-
-    //         if(typeof value === "object" && Array.isArray(value)) {
-    //             this.flatten(value, target, `${keyLabel}`)
-    //             continue;
-    //         }
-
-    //         target[keyLabel] = value;
-
-    //     }
-
-    //     return target;
-    // }
 }

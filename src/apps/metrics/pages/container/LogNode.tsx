@@ -9,14 +9,21 @@ function *prepare(json, prefix = "") {
     }
 
     if(json === null) {
-        yield <span text="null"/>;
+        yield <log-value text="null"/>;
         return;
     }
 
     if(Array.isArray(json)) {
         yield <span text="["/>;
+        let prefix = void 0;
         for(const item of json) {
-            yield * prepare(item);
+            if(prefix) {
+                yield prefix;
+            }
+            else {
+                prefix = <span text=","/>
+            }
+            yield <log-value text={JSON.stringify(item)}/>
         }
         yield <span text="]"/>;
         return;
@@ -28,7 +35,38 @@ function *prepare(json, prefix = "") {
     }
 
     for(const [key, value] of Object.entries(json)) {
+        const keyName = prefix ? `${prefix}.${key}` : key;
 
+        if(Array.isArray(value)) {
+            // nested arrays should be flattened
+            yield <log-label text={keyName}/>
+            yield <span text="="/>
+
+            yield * prepare(value);
+
+            continue;
+        }
+
+        if(typeof value === "object") {
+            if(value === null) {
+                yield <log-label text={keyName}/>
+                yield <span text="="/>
+                yield <log-value>null</log-value>
+                yield <log-separator/>
+                continue;
+            }
+            
+            yield * prepare(value, keyName);
+
+            continue;
+        }
+
+        yield <log-label text={keyName}/>
+        yield <span text="="/>
+
+
+        yield <log-value text={JSON.stringify(value)}/>
+        yield <log-separator/>
     }
 
 }

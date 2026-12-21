@@ -61,6 +61,7 @@ export default class MetricsDrawer extends Drawer {
                                     <AtomRepeater items={f.containers}
                                         itemRenderer={(c) =>
                                         <a
+                                            data-click-event="route"
                                             href={MetricsCommands.containerMetrics.displayRoute({ container: c.container, serverID: c.serverID })}
                                             styler-padding-left="5px"
                                             styler-display="grid"
