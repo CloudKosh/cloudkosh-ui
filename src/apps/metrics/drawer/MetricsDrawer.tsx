@@ -7,6 +7,7 @@ import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import MetricService from "../service/metrics/MetricService.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
+import MetricsCommands from "../commands/MetricsCommands.js";
 
 export default class MetricsDrawer extends Drawer {
 
@@ -59,7 +60,8 @@ export default class MetricsDrawer extends Drawer {
                                         />
                                     <AtomRepeater items={f.containers}
                                         itemRenderer={(c) =>
-                                        <div
+                                        <a
+                                            href={MetricsCommands.containerMetrics.displayRoute({ container: c.container, serverHost: c.serverHost })}
                                             styler-padding-left="5px"
                                             styler-display="grid"
                                             styler-grid-template-columns="1fr auto"
@@ -78,7 +80,7 @@ export default class MetricsDrawer extends Drawer {
                                                 styler-grid-row="2"
                                                 styler-max-width="50px"
                                                 max="100" value={Bind.source(c, (x) => x.source.memory)}/>
-                                        </div>
+                                        </a>
                                     }
                                     />
                                 </div>}
