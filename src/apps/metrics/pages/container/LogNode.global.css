@@ -11,6 +11,7 @@ log-item {
     & > time {
         grid-column: 1;
         width: 12ch;
+        color: gray;
     }
 
 }

@@ -8,11 +8,14 @@ import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import MetricService from "../service/metrics/MetricService.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
 import MetricsCommands from "../commands/MetricsCommands.js";
+import NamespaceDropDown from "../../../core/controls/dropdowns/NamespaceDropDown.js";
 
 export default class MetricsDrawer extends Drawer {
 
     @Inject
     private metricService: MetricService;
+
+    private namespaceID: number = null;
 
     constructor(app, e = document.createElement("drawer-menu")) {
         super(app, e);
@@ -26,8 +29,11 @@ export default class MetricsDrawer extends Drawer {
                 <MenuItem
                     label="Home"
                     />
+                <NamespaceDropDown
+                    value={Bind.twoWaysImmediate(() => this.namespaceID)}
+                    />
                 <AtomRepeater
-                    items={this.metricService.servers}
+                    items={Bind.oneWay(() => this.metricService.loadServers(this.namespaceID) )}
                     itemRenderer={(server) => <div
                         styler-display="grid"
                         styler-grid-template-columns="1fr auto"
