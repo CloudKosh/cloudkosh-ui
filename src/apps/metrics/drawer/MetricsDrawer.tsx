@@ -36,7 +36,7 @@ export default class MetricsDrawer extends Drawer {
                         <label
                             styler-grid-column="1"
                             styler-grid-row="1 / span 2"
-                            text={server.serverHost}/>
+                            text={server.serverID}/>
                         <progress
                             styler-grid-column="2"
                             styler-grid-row="1"
@@ -61,7 +61,7 @@ export default class MetricsDrawer extends Drawer {
                                     <AtomRepeater items={f.containers}
                                         itemRenderer={(c) =>
                                         <a
-                                            href={MetricsCommands.containerMetrics.displayRoute({ container: c.container, serverHost: c.serverHost })}
+                                            href={MetricsCommands.containerMetrics.displayRoute({ container: c.container, serverID: c.serverID })}
                                             styler-padding-left="5px"
                                             styler-display="grid"
                                             styler-grid-template-columns="1fr auto"

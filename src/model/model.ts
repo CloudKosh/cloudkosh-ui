@@ -1560,6 +1560,8 @@ export interface IMetricItem extends IClrEntity {
 	nCpu?: string | null;
 	cpu?: number | null;
 	memory?: number | null;
+	memoryUsed?: number | null;
+	memoryLimit?: number | null;
 	namespace?: INamespace;
 }
 
@@ -1713,9 +1715,27 @@ export const MetricItem: IModel<IMetricItem,any,any> = new Model<IMetricItem>(
 {
 "name": "memory",
 "type": "number",
-"dataType": "BigInt",
+"dataType": "Float",
 "default": [
 "memory",
+"0"
+]
+},
+{
+"name": "memoryUsed",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memoryUsed",
+"0"
+]
+},
+{
+"name": "memoryLimit",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memoryLimit",
 "0"
 ]
 }
@@ -1738,10 +1758,12 @@ modelEntitySchemas["MetricItem"] = MetricItem;
 
 export interface IServerMetric extends IClrEntity {
 	namespaceID?: number;
-	serverHost?: string;
+	serverID?: string;
 	status?: string | null;
 	cpu?: number | null;
 	memory?: number | null;
+	memoryUsed?: number | null;
+	memoryLimit?: number | null;
 	dateUpdated?: DateTime;
 	namespace?: INamespace;
 	containers?: ICollection<IContainerMetric>;
@@ -1751,7 +1773,7 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 "ServerMetric",
 [
 "namespaceID",
-"serverHost"
+"serverID"
 ],
 { dateUpdated: new DefaultFactory(() => new DateTime()) },
 {
@@ -1763,7 +1785,7 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 "dataType": "BigInt"
 },
 {
-"name": "serverHost",
+"name": "serverID",
 "type": "string",
 "dataType": "Char",
 "length": 200
@@ -1795,6 +1817,24 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 "dataType": "Double",
 "default": [
 "memory",
+"0"
+]
+},
+{
+"name": "memoryUsed",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memoryUsed",
+"0"
+]
+},
+{
+"name": "memoryLimit",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memoryLimit",
 "0"
 ]
 },
@@ -1833,10 +1873,12 @@ modelEntitySchemas["ServerMetric"] = ServerMetric;
 export interface IContainerMetric extends IClrEntity {
 	namespaceID?: number;
 	container?: string;
-	serverHost?: string;
+	serverID?: string;
 	status?: string | null;
 	cpu?: number | null;
 	memory?: number | null;
+	memoryUsed?: number | null;
+	memoryLimit?: number | null;
 	dateUpdated?: DateTime;
 	namespace?: INamespace;
 	server?: IServerMetric;
@@ -1847,7 +1889,7 @@ export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<ICont
 [
 "namespaceID",
 "container",
-"serverHost"
+"serverID"
 ],
 { dateUpdated: new DefaultFactory(() => new DateTime()) },
 {
@@ -1865,7 +1907,7 @@ export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<ICont
 "length": 200
 },
 {
-"name": "serverHost",
+"name": "serverID",
 "type": "string",
 "dataType": "Char",
 "length": 200
@@ -1901,6 +1943,24 @@ export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<ICont
 ]
 },
 {
+"name": "memoryUsed",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memoryUsed",
+"0"
+]
+},
+{
+"name": "memoryLimit",
+"type": "number",
+"dataType": "Double",
+"default": [
+"memoryLimit",
+"0"
+]
+},
+{
 "name": "dateUpdated",
 "type": "DateTime",
 "dataType": "DateTime",
@@ -1929,8 +1989,8 @@ export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<ICont
 "relatedKey": "namespaceID"
 },
 {
-"fk": "serverHost",
-"relatedKey": "serverHost"
+"fk": "serverID",
+"relatedKey": "serverID"
 }
 ],
 "relatedName": "ServerMetric"

@@ -4,8 +4,10 @@ import { ContentPage } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.j
 import EntityService from "../../../../core/EntityService.js";
 import { ILogItem, LogItem } from "../../../../model/model.js";
 import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
+import DateTime from "@web-atoms/date-time/dist/DateTime.js";
+import Terminal from "../../../../core/terminal/Terminal.js";
 
-export default class ContainerLogsPage extends ContentPage<{ serverHost, container }> {
+export default class ContainerLogsPage extends ContentPage<{ serverID, container }> {
 
     pre: HTMLPreElement;
 
@@ -41,6 +43,7 @@ export default class ContainerLogsPage extends ContentPage<{ serverHost, contain
 
         if(json) {
             return <div>
+                <time text={DateTime.from(x.time).time}/>
                 { ... Object.entries(json).map(([key,value]) =>
                     <span>
                         <label text={key}/>
@@ -52,16 +55,19 @@ export default class ContainerLogsPage extends ContentPage<{ serverHost, contain
         }
 
         
-        return <div></div>;
+        return <div>
+            <time text={DateTime.from(x.time).time}/>
+            <div innerHTML={Terminal.parse(x.lines ?? "")}></div>
+        </div>;
     }
 
     async loadItems() {
-        const { serverHost, container } = this.parameters;
+        const { serverID, container } = this.parameters;
         const { lastID } = this;
 
         let q = this.entityService.query(LogItem);
 
-        q = q.where({ serverHost, container}, (p) => (x) => x.container === p.container && x.hostName === p.serverHost);
+        q = q.where({ serverID, container}, (p) => (x) => x.container === p.container && x.serverID === p.serverID);
         
         const items = lastID
             ? await q.where({ lastID }, (p) => (x) => x.logItemID > p.lastID).orderBy((x) => x.logItemID).toPage({ size: 500 })

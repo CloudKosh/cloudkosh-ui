@@ -46,12 +46,12 @@ export default class MetricService {
             .toArray();
 
         for(const server of servers) {
-            let s = this.serverMap.get(server.serverHost);
+            let s = this.serverMap.get(server.serverID);
             if(!s) {
                 s = server;
                 s.containers ??= [];
                 s.folders ??= [];
-                this.serverMap.set(server.serverHost, s);
+                this.serverMap.set(server.serverID, s);
                 this.servers.add(s);
             }
             s.cpu = server.cpu;
@@ -60,7 +60,7 @@ export default class MetricService {
             s.status = server.status;
             for(const container of server.containers) {
 
-                const key = container.serverHost + "/" + container.container;
+                const key = container.serverID + "/" + container.container;
                 const c = this.containerMap.get(key);
                 if(!c) {
                     this.containerMap.set(key, container);
@@ -72,7 +72,7 @@ export default class MetricService {
                     }
                     const [folder, name] = folders;
                     container.containerName = name;
-                    const folderKey = `${container.serverHost}/${folder}`
+                    const folderKey = `${container.serverID}/${folder}`
                     let cf = this.serverFoldersMap.get(folderKey);
                     if(!cf) {
                         cf = { name: folder, containers: [] };
