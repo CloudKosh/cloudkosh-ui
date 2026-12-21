@@ -19,7 +19,7 @@ export default class MetricsDrawer extends Drawer {
 
     async init() {
 
-        this.renderer = <div>
+        this.renderer = <div styler-padding="5px">
             <header>CloudKosh Metrics</header>
             <section>
                 <MenuItem
@@ -27,20 +27,60 @@ export default class MetricsDrawer extends Drawer {
                     />
                 <AtomRepeater
                     items={this.metricService.servers}
-                    itemRenderer={(server) => <div>
-                        <label text={server.serverHost}/>
-                        <progress max="100" value={Bind.source(server, (x) => x.source.cpu)}/>
-                        <progress max="100" value={Bind.source(server, (x) => x.source.memory)}/>
+                    itemRenderer={(server) => <div
+                        styler-display="grid"
+                        styler-grid-template-columns="1fr auto"
+                        styler-grid-template-rows="auto auto 1fr"
+                        >
+                        <label
+                            styler-grid-column="1"
+                            styler-grid-row="1 / span 2"
+                            text={server.serverHost}/>
+                        <progress
+                            styler-grid-column="2"
+                            styler-grid-row="1"
+                            styler-max-width="50px"
+                            max="100" value={Bind.source(server, (x) => x.source.cpu)}/>
+                        <progress
+                            styler-grid-column="2"
+                            styler-grid-row="2"
+                            styler-max-width="50px"
+                            max="100" value={Bind.source(server, (x) => x.source.memory)}/>
                         <div
-                            styler-padding-left="5px">
+                            styler-grid-column="1 / span 2"
+                            styler-grid-row="3">
                             <AtomRepeater
-                                items={server.containers}
-                                itemRenderer={(c) => <div>
+                                items={server.folders}
+                                itemRenderer={(f) => <div
+                                    styler-padding-left="5px"
+                                    >
                                     <label
-                                        text={c.container}
+                                        text={f.name}
                                         />
-                                    <progress max="100" value={Bind.source(c, (x) => x.source.cpu)}/>
-                                    <progress max="100" value={Bind.source(c, (x) => x.source.memory)}/>
+                                    <AtomRepeater items={f.containers}
+                                        itemRenderer={(c) =>
+                                        <div
+                                            styler-padding-left="5px"
+                                            styler-display="grid"
+                                            styler-grid-template-columns="1fr auto"
+                                            styler-grid-template-rows="auto auto">
+                                            <label
+                                                styler-grid-column="1"
+                                                styler-grid-row="1 / span 2"
+                                                text={c.containerName}/>
+                                            <progress
+                                                styler-grid-column="2"
+                                                styler-grid-row="1"
+                                                styler-max-width="50px"
+                                                max="100" value={Bind.source(c, (x) => x.source.cpu)}/>
+                                            <progress
+                                                styler-grid-column="2"
+                                                styler-grid-row="2"
+                                                styler-max-width="50px"
+                                                max="100" value={Bind.source(c, (x) => x.source.memory)}/>
+                                        </div>
+                                    }
+                                    />
                                 </div>}
                                 />
                         </div>

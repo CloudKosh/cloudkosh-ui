@@ -3,6 +3,21 @@ import { IContainerMetric, ILogItem, IMetricItem, IServerMetric, ServerMetric } 
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import EntityService from "../../../../core/EntityService.js";
 
+interface IContainerFolder {
+    name: string;
+    containers: IContainerMetric[];
+}
+
+declare module "../../../../model/model.js" {
+    interface IServerMetric {
+        folders: IContainerFolder[];
+    }
+
+    interface IContainerMetric {
+        containerName?: string;
+    }
+}
+
 @DISingleton()
 export default class MetricService {
 
@@ -14,16 +29,15 @@ export default class MetricService {
 
     metrics = [] as IMetricItem[];
 
-    containerMap = new Map<string,IContainerMetric>();
     serverMap = new Map<string,IServerMetric>();
+    serverFoldersMap = new Map<string,IContainerFolder>();
+    containerMap = new Map<string,IContainerMetric>();
 
     @Inject
     private entityService: EntityService;
 
     constructor() {
-        setInterval(() => {
-            this.loadContainers().catch(console.error);
-        }, 15000);
+        setTimeout(() =>this.loadContainers().catch(console.error), 1);
     }
 
     async loadContainers() {
@@ -35,26 +49,37 @@ export default class MetricService {
             let s = this.serverMap.get(server.serverHost);
             if(!s) {
                 s = server;
+                s.containers ??= [];
+                s.folders ??= [];
                 this.serverMap.set(server.serverHost, s);
                 this.servers.add(s);
-                continue;
             }
             s.cpu = server.cpu;
             s.memory = server.memory;
             s.dateUpdated = server.dateUpdated;
             s.status = server.status;
-            s.containers ??= [];
-            if(!server.containers?.length) {
-                continue;
-            }
             for(const container of server.containers) {
-                const key = `${container.serverHost}/${container.container}`;
-                let c = this.containerMap.get(key);
+
+                const key = container.serverHost + "/" + container.container;
+                const c = this.containerMap.get(key);
                 if(!c) {
-                    c = container;
-                    this.containerMap.set(key, c);
-                    this.containers.add(c);
-                    s.containers.add(c);
+                    this.containerMap.set(key, container);
+                    s.containers.add(container);
+
+                    const folders = container.container.split("/");
+                    if(folders.length===1) {
+                        folders.push(folders[0]);
+                    }
+                    const [folder, name] = folders;
+                    container.containerName = name;
+                    const folderKey = `${container.serverHost}/${folder}`
+                    let cf = this.serverFoldersMap.get(folderKey);
+                    if(!cf) {
+                        cf = { name: folder, containers: [] };
+                        this.serverFoldersMap.set(folderKey, cf);
+                        s.folders.add(cf);
+                    }
+                    cf.containers.add(container);
                     continue;
                 }
                 c.cpu = container.cpu;
@@ -64,6 +89,7 @@ export default class MetricService {
             }
         }
         
+        setTimeout(() => this.loadContainers().catch(console.error), 15000);
     }
 
 }
