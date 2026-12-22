@@ -1116,10 +1116,6 @@ export interface INamespace extends IClrEntity {
 	buckets?: ICollection<IBucket>;
 	contents?: ICollection<INamespaceContent>;
 	importTasks?: ICollection<IImportTask>;
-	logItems?: ICollection<ILogItem>;
-	metricItems?: ICollection<IMetricItem>;
-	serverMetrics?: ICollection<IServerMetric>;
-	containerMetrics?: ICollection<IContainerMetric>;
 	storages?: ICollection<INamespaceStorage>;
 	namespaceUsers?: ICollection<INamespaceUser>;
 }
@@ -1223,6 +1219,78 @@ export const Namespace: IModel<INamespace,any,any> = new Model<INamespace>(
 "relatedName": "ImportTask"
 },
 {
+"name": "storages",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "NamespaceStorage"
+},
+{
+"name": "namespaceUsers",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "NamespaceUser"
+}
+]
+}
+);
+modelEntitySchemas["Namespace"] = Namespace;
+
+export interface IMetricGroup extends IClrEntity {
+	readonly metricGroupID?: number;
+	name?: string;
+	description?: string | null;
+	metricUsers?: ICollection<IMetricGroupUser>;
+	logItems?: ICollection<ILogItem>;
+	metricItems?: ICollection<IMetricItem>;
+	serverMetrics?: ICollection<IServerMetric>;
+	containerMetrics?: ICollection<IContainerMetric>;
+}
+
+export const MetricGroup: IModel<IMetricGroup,any,any> = new Model<IMetricGroup>(
+"MetricGroup",
+[
+"metricGroupID"
+],
+{ name: "" },
+{
+"name": "metric_groups",
+"keys": [
+{
+"name": "metricGroupID",
+"type": "number",
+"generated": "identity",
+"dataType": "BigInt"
+}
+],
+"properties": [
+{
+"name": "name",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"name",
+"\"\""
+]
+},
+{
+"name": "description",
+"type": "string",
+"dataType": "Char",
+"default": [
+"description",
+"\"\""
+]
+}
+],
+"relations": [
+{
+"name": "metricUsers",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "MetricGroupUser"
+},
+{
 "name": "logItems",
 "isCollection": true,
 "isInverse": true,
@@ -1245,27 +1313,82 @@ export const Namespace: IModel<INamespace,any,any> = new Model<INamespace>(
 "isCollection": true,
 "isInverse": true,
 "relatedName": "ContainerMetric"
-},
-{
-"name": "storages",
-"isCollection": true,
-"isInverse": true,
-"relatedName": "NamespaceStorage"
-},
-{
-"name": "namespaceUsers",
-"isCollection": true,
-"isInverse": true,
-"relatedName": "NamespaceUser"
 }
 ]
 }
 );
-modelEntitySchemas["Namespace"] = Namespace;
+modelEntitySchemas["MetricGroup"] = MetricGroup;
+
+export interface IMetricGroupUser extends IClrEntity {
+	userID?: number;
+	metricGroupID?: number;
+	roles?: string | null;
+	user?: IUser;
+	metricGroup?: IMetricGroup;
+}
+
+export const MetricGroupUser: IModel<IMetricGroupUser,any,any> = new Model<IMetricGroupUser>(
+"MetricGroupUser",
+[
+"userID",
+"metricGroupID"
+],
+{  },
+{
+"name": "metric_group_users",
+"keys": [
+{
+"name": "userID",
+"type": "number",
+"dataType": "BigInt"
+},
+{
+"name": "metricGroupID",
+"type": "number",
+"dataType": "BigInt"
+}
+],
+"properties": [
+{
+"name": "roles",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"roles",
+"\"\""
+]
+}
+],
+"relations": [
+{
+"name": "user",
+"fkMap": [
+{
+"fk": "userID",
+"relatedKey": "userID"
+}
+],
+"relatedName": "User"
+},
+{
+"name": "metricGroup",
+"fkMap": [
+{
+"fk": "metricGroupID",
+"relatedKey": "metricGroupID"
+}
+],
+"relatedName": "MetricGroup"
+}
+]
+}
+);
+modelEntitySchemas["MetricGroupUser"] = MetricGroupUser;
 
 export interface ILogItem extends IClrEntity {
 	readonly logItemID?: number;
-	namespaceID?: number;
+	metricGroupID?: number;
 	serverID?: string | null;
 	hostName?: string | null;
 	serverGroup?: string | null;
@@ -1288,7 +1411,7 @@ export interface ILogItem extends IClrEntity {
 	at?: string | null;
 	details?: string | null;
 	lines?: string | null;
-	namespace?: INamespace;
+	metricGroup?: IMetricGroup;
 }
 
 export const LogItem: IModel<ILogItem,any,any> = new Model<ILogItem>(
@@ -1309,7 +1432,7 @@ export const LogItem: IModel<ILogItem,any,any> = new Model<ILogItem>(
 ],
 "properties": [
 {
-"name": "namespaceID",
+"name": "metricGroupID",
 "type": "number",
 "dataType": "BigInt"
 },
@@ -1529,14 +1652,14 @@ export const LogItem: IModel<ILogItem,any,any> = new Model<ILogItem>(
 ],
 "relations": [
 {
-"name": "namespace",
+"name": "metricGroup",
 "fkMap": [
 {
-"fk": "namespaceID",
-"relatedKey": "id"
+"fk": "metricGroupID",
+"relatedKey": "metricGroupID"
 }
 ],
-"relatedName": "Namespace"
+"relatedName": "MetricGroup"
 }
 ]
 }
@@ -1545,7 +1668,7 @@ modelEntitySchemas["LogItem"] = LogItem;
 
 export interface IMetricItem extends IClrEntity {
 	readonly metricItemID?: number;
-	namespaceID?: number;
+	metricGroupID?: number;
 	serverID?: string | null;
 	hostName?: string | null;
 	serverGroup?: string | null;
@@ -1562,7 +1685,7 @@ export interface IMetricItem extends IClrEntity {
 	memory?: number | null;
 	memoryUsed?: number | null;
 	memoryLimit?: number | null;
-	namespace?: INamespace;
+	metricGroup?: IMetricGroup;
 }
 
 export const MetricItem: IModel<IMetricItem,any,any> = new Model<IMetricItem>(
@@ -1583,7 +1706,7 @@ export const MetricItem: IModel<IMetricItem,any,any> = new Model<IMetricItem>(
 ],
 "properties": [
 {
-"name": "namespaceID",
+"name": "metricGroupID",
 "type": "number",
 "dataType": "BigInt"
 },
@@ -1742,14 +1865,14 @@ export const MetricItem: IModel<IMetricItem,any,any> = new Model<IMetricItem>(
 ],
 "relations": [
 {
-"name": "namespace",
+"name": "metricGroup",
 "fkMap": [
 {
-"fk": "namespaceID",
-"relatedKey": "id"
+"fk": "metricGroupID",
+"relatedKey": "metricGroupID"
 }
 ],
-"relatedName": "Namespace"
+"relatedName": "MetricGroup"
 }
 ]
 }
@@ -1757,7 +1880,7 @@ export const MetricItem: IModel<IMetricItem,any,any> = new Model<IMetricItem>(
 modelEntitySchemas["MetricItem"] = MetricItem;
 
 export interface IServerMetric extends IClrEntity {
-	namespaceID?: number;
+	metricGroupID?: number;
 	serverID?: string;
 	status?: string | null;
 	cpu?: number | null;
@@ -1765,14 +1888,14 @@ export interface IServerMetric extends IClrEntity {
 	memoryUsed?: number | null;
 	memoryLimit?: number | null;
 	dateUpdated?: DateTime;
-	namespace?: INamespace;
+	metricGroup?: IMetricGroup;
 	containers?: ICollection<IContainerMetric>;
 }
 
 export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetric>(
 "ServerMetric",
 [
-"namespaceID",
+"metricGroupID",
 "serverID"
 ],
 { dateUpdated: new DefaultFactory(() => new DateTime()) },
@@ -1780,7 +1903,7 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 "name": "server_metrics",
 "keys": [
 {
-"name": "namespaceID",
+"name": "metricGroupID",
 "type": "number",
 "dataType": "BigInt"
 },
@@ -1850,14 +1973,14 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 ],
 "relations": [
 {
-"name": "namespace",
+"name": "metricGroup",
 "fkMap": [
 {
-"fk": "namespaceID",
-"relatedKey": "id"
+"fk": "metricGroupID",
+"relatedKey": "metricGroupID"
 }
 ],
-"relatedName": "Namespace"
+"relatedName": "MetricGroup"
 },
 {
 "name": "containers",
@@ -1871,7 +1994,7 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 modelEntitySchemas["ServerMetric"] = ServerMetric;
 
 export interface IContainerMetric extends IClrEntity {
-	namespaceID?: number;
+	metricGroupID?: number;
 	container?: string;
 	serverID?: string;
 	status?: string | null;
@@ -1880,14 +2003,14 @@ export interface IContainerMetric extends IClrEntity {
 	memoryUsed?: number | null;
 	memoryLimit?: number | null;
 	dateUpdated?: DateTime;
-	namespace?: INamespace;
+	metricGroup?: IMetricGroup;
 	server?: IServerMetric;
 }
 
 export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<IContainerMetric>(
 "ContainerMetric",
 [
-"namespaceID",
+"metricGroupID",
 "container",
 "serverID"
 ],
@@ -1896,7 +2019,7 @@ export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<ICont
 "name": "container_metrics",
 "keys": [
 {
-"name": "namespaceID",
+"name": "metricGroupID",
 "type": "number",
 "dataType": "BigInt"
 },
@@ -1972,21 +2095,21 @@ export const ContainerMetric: IModel<IContainerMetric,any,any> = new Model<ICont
 ],
 "relations": [
 {
-"name": "namespace",
+"name": "metricGroup",
 "fkMap": [
 {
-"fk": "namespaceID",
-"relatedKey": "id"
+"fk": "metricGroupID",
+"relatedKey": "metricGroupID"
 }
 ],
-"relatedName": "Namespace"
+"relatedName": "MetricGroup"
 },
 {
 "name": "server",
 "fkMap": [
 {
-"fk": "namespaceID",
-"relatedKey": "namespaceID"
+"fk": "metricGroupID",
+"relatedKey": "metricGroupID"
 },
 {
 "fk": "serverID",
@@ -2591,6 +2714,7 @@ export interface IUser extends IClrEntity {
 	roles?: string;
 	accessTokens?: ICollection<IAccessToken>;
 	sessions?: ICollection<ILoginSession>;
+	metricUsers?: ICollection<IMetricGroupUser>;
 	namespaceUsers?: ICollection<INamespaceUser>;
 }
 
@@ -2688,6 +2812,12 @@ export const User: IModel<IUser,any,any> = new Model<IUser>(
 "isCollection": true,
 "isInverse": true,
 "relatedName": "LoginSession"
+},
+{
+"name": "metricUsers",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "MetricGroupUser"
 },
 {
 "name": "namespaceUsers",

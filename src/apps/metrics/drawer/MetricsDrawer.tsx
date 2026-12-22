@@ -67,7 +67,7 @@ export default class MetricsDrawer extends Drawer {
                                         itemRenderer={(c) =>
                                         <a
                                             data-click-event="route"
-                                            href={MetricsCommands.containerMetrics.displayRoute({ namespaceID: c.namespaceID, container: c.container, serverID: c.serverID })}
+                                            href={MetricsCommands.containerMetrics.displayRoute({ metricGroupID: c.metricGroupID, container: c.container, serverID: c.serverID })}
                                             styler-padding-left="5px"
                                             styler-display="grid"
                                             styler-grid-template-columns="1fr auto"

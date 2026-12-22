@@ -33,7 +33,7 @@ export default class MetricsDb {
 
     constructor(
         private readonly entityService: EntityService,
-        private readonly namespaceID: number
+        private readonly metricGroupID: number
     ) {
 
     }
@@ -41,9 +41,9 @@ export default class MetricsDb {
     async loadContainers() {
 
         let q =  await this.entityService.query(ServerMetric);
-        const { namespaceID } = this;
-        if(namespaceID) {
-            q = q.where({ namespaceID }, (p) => (x) => x.namespaceID === p.namespaceID);
+        const { metricGroupID } = this;
+        if(metricGroupID) {
+            q = q.where({ metricGroupID }, (p) => (x) => x.metricGroupID === p.metricGroupID);
         }
         const servers = await q
             .include((x) => x.containers)

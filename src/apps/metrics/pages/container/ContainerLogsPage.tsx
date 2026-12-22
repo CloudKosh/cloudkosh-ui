@@ -9,7 +9,7 @@ import Terminal from "../../../../core/terminal/Terminal.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
 import LogNode from "./LogNode.js";
 
-export default class ContainerLogsPage extends ContentPage<{ namespaceID, serverID, container }> {
+export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serverID, container }> {
 
     pre: HTMLPreElement;
 
@@ -24,7 +24,7 @@ export default class ContainerLogsPage extends ContentPage<{ namespaceID, server
 
     async init() {
 
-        this.title = `${this.parameters.serverID}/${this.parameters.container} (${this.parameters.namespaceID})`;
+        this.title = `${this.parameters.serverID}/${this.parameters.container} (${this.parameters.metricGroupID})`;
 
         this.renderer = <div>
             <div>
@@ -68,14 +68,14 @@ export default class ContainerLogsPage extends ContentPage<{ namespaceID, server
     }
 
     async loadItems() {
-        const { serverID, container, namespaceID } = this.parameters;
+        const { serverID, container, metricGroupID } = this.parameters;
         for(;;) {
             let { lastID } = this;
 
             let q = this.entityService.query(LogItem);
 
-            q = q.where({ serverID, container, namespaceID }, (p) => (x) =>
-                x.namespaceID === p.namespaceID
+            q = q.where({ serverID, container, metricGroupID }, (p) => (x) =>
+                x.metricGroupID === p.metricGroupID
                 && x.container === p.container
                 && x.serverID === p.serverID);
 
