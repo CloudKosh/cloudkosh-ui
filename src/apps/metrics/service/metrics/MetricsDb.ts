@@ -39,8 +39,13 @@ export default class MetricsDb {
     }
 
     async loadContainers() {
-        const servers = await this.entityService.query(ServerMetric)
-            .where({ nsID: this.namespaceID }, (p) => (x) => x.namespaceID  === p.nsID)
+
+        let q =  await this.entityService.query(ServerMetric);
+        const { namespaceID } = this;
+        if(namespaceID) {
+            q = q.where({ namespaceID }, (p) => (x) => x.namespaceID === p.namespaceID);
+        }
+        const servers = await q
             .include((x) => x.containers)
             .toArray({ hideActivityIndicator: true });
 

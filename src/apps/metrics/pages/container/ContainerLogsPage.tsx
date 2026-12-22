@@ -9,7 +9,7 @@ import Terminal from "../../../../core/terminal/Terminal.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
 import LogNode from "./LogNode.js";
 
-export default class ContainerLogsPage extends ContentPage<{ serverID, container }> {
+export default class ContainerLogsPage extends ContentPage<{ namespaceID, serverID, container }> {
 
     pre: HTMLPreElement;
 
@@ -24,7 +24,7 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
 
     async init() {
 
-        this.title = `${this.parameters.serverID}/${this.parameters.container}`;
+        this.title = `${this.parameters.serverID}/${this.parameters.container} (${this.parameters.namespaceID})`;
 
         this.renderer = <div>
             <div>
@@ -68,13 +68,16 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
     }
 
     async loadItems() {
-        const { serverID, container } = this.parameters;
+        const { serverID, container, namespaceID } = this.parameters;
         for(;;) {
             let { lastID } = this;
 
             let q = this.entityService.query(LogItem);
 
-            q = q.where({ serverID, container}, (p) => (x) => x.container === p.container && x.serverID === p.serverID);
+            q = q.where({ serverID, container, namespaceID }, (p) => (x) =>
+                x.namespaceID === p.namespaceID
+                && x.container === p.container
+                && x.serverID === p.serverID);
 
             let size = 500;
             const hideActivityIndicator = true;
@@ -104,7 +107,7 @@ export default class ContainerLogsPage extends ContentPage<{ serverID, container
 
             this.items.addAll(items.items);
             setTimeout(() => {
-                this.repeater.elementForItem(last).scrollIntoView();
+                this.repeater.elementForItem(last)?.scrollIntoView();
             }, 10);
 
             if(!more) {
