@@ -18,9 +18,9 @@ export default class MetricService {
     constructor() {
     }
 
-    async loadServers(namespaceID: number, cancelToken: CancelToken) {
+    async loadServers(metricGroupID: number, cancelToken: CancelToken) {
         clearInterval(this.interval);
-        this.data = new MetricsDb(this.entityService, namespaceID);
+        this.data = new MetricsDb(this.entityService, metricGroupID);
         await this.data.loadContainers();
         this.interval = setInterval(() => this.data.loadContainers(), 15000);
         return this.data.servers;

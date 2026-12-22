@@ -14,7 +14,7 @@ export default class MetricsDrawer extends Drawer {
     @Inject
     private metricService: MetricService;
 
-    private namespaceID: number = null;
+    private metricGroupID: number = null;
 
     constructor(app, e = document.createElement("drawer-menu")) {
         super(app, e);
@@ -32,7 +32,7 @@ export default class MetricsDrawer extends Drawer {
                     value={Bind.twoWaysImmediate(() => this.namespaceID)}
                     /> */}
                 <AtomRepeater
-                    items={Bind.oneWayAsync((c, e, cancelToken) => this.metricService.loadServers(this.namespaceID, cancelToken) )}
+                    items={Bind.oneWayAsync((c, e, cancelToken) => this.metricService.loadServers(this.metricGroupID, cancelToken) )}
                     itemRenderer={(server) => <div
                         styler-display="grid"
                         styler-grid-template-columns="1fr auto"
