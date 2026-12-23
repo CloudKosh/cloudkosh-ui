@@ -47,8 +47,16 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
 
         const json = this.parseJson(x.lines ??= "");
 
+        let className = x.type ?? "info";
+
+        if(x.error || /error/i.test(x.lines)) {
+            className += " error";
+        } else if (/warn/i.test(x.lines)) {
+            className += " warn";
+        }
+
         if(json) {
-            return <log-item>
+            return <log-item class={className}>
                 <time
                     text={DateTime.from(x.time).time}/>
                 <LogNode
@@ -57,7 +65,7 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
         }
 
         
-        return <log-item>
+        return <log-item class={className}>
             <time
                 styler-grid-column="1"
                 text={DateTime.from(x.time).time}/>
@@ -69,15 +77,16 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
 
     async loadItems() {
         const { serverID, container, metricGroupID } = this.parameters;
+        let q = this.entityService.query(LogItem);
+
+        q = q.where({ serverID, container, metricGroupID }, (p) => (x) =>
+            x.metricGroupID === p.metricGroupID
+            && x.container === p.container
+            && x.serverID === p.serverID);
+
         for(;;) {
             let { lastID } = this;
 
-            let q = this.entityService.query(LogItem);
-
-            q = q.where({ serverID, container, metricGroupID }, (p) => (x) =>
-                x.metricGroupID === p.metricGroupID
-                && x.container === p.container
-                && x.serverID === p.serverID);
 
             let size = 500;
             const hideActivityIndicator = true;

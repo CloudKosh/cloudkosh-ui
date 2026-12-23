@@ -16,6 +16,14 @@ log-item {
         color: gray;
     }
 
+    &.error {
+        background-origin: rgba(255, 0, 0, 0.492);
+    }
+
+    &.warn {
+        background-color: lightyellow;
+    }
+
 }
 
 log-node {
