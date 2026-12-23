@@ -4,11 +4,8 @@ import { ContentPage } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.j
 import EntityService from "../../../../core/EntityService.js";
 import { ILogItem, LogItem } from "../../../../model/model.js";
 import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
-import DateTime from "@web-atoms/date-time/dist/DateTime.js";
-import Terminal from "../../../../core/terminal/Terminal.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
-import LogNode from "./LogNode.js";
-import { DateFormats } from "../../../../core/DateFormats.js";
+import LogItemNode from "./LogItemNode.js";
 
 export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serverID, container }> {
 
@@ -32,7 +29,7 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
                 <AtomRepeater
                     presenter={Bind.presenter((c) => this.repeater = c)}
                     items={this.items}
-                    itemRenderer={(x) => this.logItemRenderer(x)}
+                    itemRenderer={(x) => <LogItemNode item={x}/>}
                     styler-font-family="monospace"
                     />
             </div>
@@ -42,38 +39,6 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
 
         await this.loadItems();
 
-    }
-
-    logItemRenderer(x: ILogItem) {
-
-        const json = this.parseJson(x.lines ??= "");
-
-        let className = x.type ?? "info";
-
-        if(x.error || /error/i.test(x.lines)) {
-            className += " error";
-        } else if (/warn/i.test(x.lines)) {
-            className += " warn";
-        }
-
-        if(json) {
-            return <log-item class={className}>
-                <time
-                    text={DateFormats.timeShort(x.time)}/>
-                <LogNode
-                    json={json}/>
-            </log-item>;
-        }
-
-        
-        return <log-item class={className}>
-            <time
-                styler-grid-column="1"
-                text={DateFormats.timeShort(x.time)}/>
-            <div
-                styler-grid-column="2"
-                innerHTML={Terminal.parse(x.lines ?? "")}></div>
-        </log-item>;
     }
 
     async loadItems() {
@@ -129,28 +94,4 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
         setTimeout(() => this.loadItems().catch(console.error), 5000);
     }
 
-    private parseJson(line: string) {
-        const s = line.trim();
-        const c = s.charCodeAt(0);
-
-        const maybeJson =
-        c === 123 || // {
-        c === 91  || // [
-        c === 34  || // "
-        (c >= 48 && c <= 57) || // 0-9
-        c === 45  || // -
-        s === "true" ||
-        s === "false" ||
-        s === "null";
-        if(!maybeJson) {
-            return;
-        }
-
-        try {
-            let json = JSON.parse(s);
-            return json;
-        } catch {
-            return;
-        }
-    }
 }

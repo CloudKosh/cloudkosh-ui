@@ -1,0 +1,14 @@
+.metrics-home-page {
+    & .log-items {
+
+        & header {
+            background-color: lightgray;
+            padding:2px;
+            padding-left: 5px;
+            position: sticky;
+            top: 0;
+            font-weight: bold;
+        }
+
+    }
+}
