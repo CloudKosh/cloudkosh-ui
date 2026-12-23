@@ -8,5 +8,8 @@ declare namespace JSX {
         "log-node": any;
         "log-label": any;
         "log-value": any;
+        "server-item": any;
+        "server-folder":any;
+        "container-item": any;
     }
 }

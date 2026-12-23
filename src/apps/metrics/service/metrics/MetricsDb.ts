@@ -1,3 +1,4 @@
+import DateTime from "@web-atoms/date-time/dist/DateTime.js";
 import EntityService from "../../../../core/EntityService.js";
 import { IServerMetric, IContainerMetric, ILogItem, IMetricItem, ServerMetric } from "../../../../model/model.js";
 
@@ -17,6 +18,11 @@ declare module "../../../../model/model.js" {
     }
 }
 
+function addSorted<T>(array:T[], item: T, by: (a: T) => string ) {
+    array.push(item);
+    array.sort((a, b) => by(a).localeCompare(by(b)));
+    array.refresh();
+}
 export default class MetricsDb {
 
     servers = [] as IServerMetric[];
@@ -56,11 +62,11 @@ export default class MetricsDb {
                 s.containers ??= [];
                 s.folders ??= [];
                 this.serverMap.set(server.serverID, s);
-                this.servers.add(s);
+                addSorted(this.servers, s, (a) => a.serverID);
             }
             s.cpu = server.cpu;
             s.memory = server.memory;
-            s.dateUpdated = server.dateUpdated;
+            s.dateUpdated = DateTime.from(server.dateUpdated);
             s.status = server.status;
             for(const container of server.containers) {
 
@@ -69,7 +75,7 @@ export default class MetricsDb {
                 if(!c) {
                     this.containerMap.set(key, container);
                     s.containers.add(container);
-
+                    this.containers.push(container);
                     const folders = container.container.split("/");
                     if(folders.length===1) {
                         folders.push(folders[0]);
@@ -81,18 +87,34 @@ export default class MetricsDb {
                     if(!cf) {
                         cf = { name: folder, containers: [] };
                         this.serverFoldersMap.set(folderKey, cf);
-                        s.folders.add(cf);
+                        addSorted(s.folders, cf, (a) => a.name);
                     }
-                    cf.containers.add(container);
+                    // cf.containers.add(container);
+                    addSorted(cf.containers, container, (a) => a.container);
+                    container.dateUpdated = DateTime.from(container.dateUpdated);
                     continue;
                 }
                 c.cpu = container.cpu;
                 c.memory = container.memory;
-                c.dateUpdated = container.dateUpdated;
+                c.dateUpdated = DateTime.from(container.dateUpdated);
                 c.status = container.status;
             }
         }
-        
+
+        const stale = Date.now() - 18000;
+
+        for(const s of this.servers) {
+            s.status = s.dateUpdated.msSinceEpoch < stale
+                ? "stopped"
+                : "running";
+        }
+
+        for(const c of this.containers) {
+            c.status = c.dateUpdated.msSinceEpoch < stale
+                ? "stopped"
+                : "running";
+        }
+
     }
 
 

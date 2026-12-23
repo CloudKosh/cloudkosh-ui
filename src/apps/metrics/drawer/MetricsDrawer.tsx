@@ -1,7 +1,6 @@
 import XNode from "@web-atoms/core/dist/core/XNode.js";
 import { Drawer } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.js";
 
-import "./AppDrawer.global.css";
 import MenuItem from "../../../core/controls/menu/MenuItem.js";
 import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
@@ -9,6 +8,8 @@ import MetricService from "../service/metrics/MetricService.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
 import MetricsCommands from "../commands/MetricsCommands.js";
 
+import "./MetricsDrawer.global.css";
+import { IServerMetric } from "../../../model/model.js";
 export default class MetricsDrawer extends Drawer {
 
     @Inject
@@ -32,67 +33,49 @@ export default class MetricsDrawer extends Drawer {
                     value={Bind.twoWaysImmediate(() => this.namespaceID)}
                     /> */}
                 <AtomRepeater
-                    items={Bind.oneWayAsync((c, e, cancelToken) => this.metricService.loadServers(this.metricGroupID, cancelToken) )}
-                    itemRenderer={(server) => <div
-                        styler-display="grid"
-                        styler-grid-template-columns="1fr auto"
-                        styler-grid-template-rows="auto auto 1fr"
-                        >
-                        <label
-                            styler-grid-column="1"
-                            styler-grid-row="1 / span 2"
-                            text={server.serverID}/>
-                        <progress
-                            styler-grid-column="2"
-                            styler-grid-row="1"
-                            styler-max-width="50px"
-                            max="100" value={Bind.source(server, (x) => x.source.cpu)}/>
-                        <progress
-                            styler-grid-column="2"
-                            styler-grid-row="2"
-                            styler-max-width="50px"
-                            max="100" value={Bind.source(server, (x) => x.source.memory)}/>
-                        <div
-                            styler-grid-column="1 / span 2"
-                            styler-grid-row="3">
-                            <AtomRepeater
-                                items={server.folders}
-                                itemRenderer={(f) => <div
-                                    styler-padding-left="5px"
-                                    >
-                                    <label
-                                        text={f.name}
-                                        />
-                                    <AtomRepeater items={f.containers}
-                                        itemRenderer={(c) =>
+                    items={Bind.oneWayAsync((c, e, cancelToken) =>
+                        this.metricService.loadServers(this.metricGroupID, cancelToken) )}
+                    itemRenderer={(server: IServerMetric) => <details open={true}>
+                        <summary>
+                            <server-item>
+                                <b text={Bind.source(server, (x) => x.source.status === "running" ? "🟢" : "🔴")}/>
+                                <label
+                                    text={server.serverID}/>
+                                <progress
+                                    class="cpu"
+                                    max="100" value={Bind.source(server, (x) => x.source.cpu)}/>
+                                <progress
+                                    class="memory"
+                                    max="100" value={Bind.source(server, (x) => x.source.memory)}/>
+                            </server-item>
+                        </summary>
+                        <AtomRepeater
+                            items={server.folders}
+                            itemRenderer={(f) => <details open={true}>
+                                <summary
+                                    text={f.name}
+                                    />
+                                <AtomRepeater items={f.containers}
+                                    itemRenderer={(c) =>
+                                        <container-item>
+                                        <b text={Bind.source(c, (x) => x.source.status === "running" ? "🟢" : "🔴")}/>
                                         <a
                                             data-click-event="route"
-                                            href={MetricsCommands.containerMetrics.displayRoute({ metricGroupID: c.metricGroupID, container: c.container, serverID: c.serverID })}
-                                            styler-padding-left="5px"
-                                            styler-display="grid"
-                                            styler-grid-template-columns="1fr auto"
-                                            styler-grid-template-rows="auto auto">
-                                            <label
-                                                styler-grid-column="1"
-                                                styler-grid-row="1 / span 2"
-                                                text={c.containerName}/>
-                                            <progress
-                                                styler-grid-column="2"
-                                                styler-grid-row="1"
-                                                styler-max-width="50px"
-                                                max="100" value={Bind.source(c, (x) => x.source.cpu)}/>
-                                            <progress
-                                                styler-grid-column="2"
-                                                styler-grid-row="2"
-                                                styler-max-width="50px"
-                                                max="100" value={Bind.source(c, (x) => x.source.memory)}/>
+                                            href={MetricsCommands.containerMetrics.displayRoute(c)}>
+                                            {c.containerName}
                                         </a>
-                                    }
-                                    />
-                                </div>}
+                                        <progress
+                                            class="cpu"
+                                            max="100" value={Bind.source(c, (x) => x.source.cpu)}/>
+                                        <progress
+                                            class="memory"
+                                            max="100" value={Bind.source(c, (x) => x.source.memory)}/>
+                                    </container-item>
+                                }
                                 />
-                        </div>
-                    </div>}
+                            </details>}
+                        />
+                    </details>}
                     />
             </section>
         </div>;

@@ -1,0 +1,108 @@
+drawer-menu {
+ width: 300px;
+
+    background-color: var(--accent-color);
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+
+    & > .header, & > header {
+        grid-row: 1;
+        padding: 10px;
+        font-size: large;
+        color: white;
+    }
+    & > .menus, & > section {
+        grid-row: 2;
+        background-color: canvas;
+        padding: var(--spacing);
+        margin: var(--spacing);
+        border-radius: 10px;
+        overflow: auto;
+    }
+
+    & details {
+        & summary {
+
+
+            & * {
+                width: calc(100% - 1.25em); /* Leaves room for the default marker */
+            }
+        }
+        & div {
+            margin-left: 15px;
+        }
+    }
+
+    & server-item {
+        display: inline-grid;
+        grid-template-columns: auto auto 1fr auto;
+        grid-template-rows: auto auto 1fr;
+        align-items: center;
+        column-gap: 5px;
+
+        & > i {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            font-size: 10px;
+        }
+        & > b {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            font-size: 10px;
+        }
+
+        & > label {
+            grid-column: 3;
+            grid-row: 1 / span 2;
+        }
+
+        & > progress {
+            grid-column: 4;
+            width: 50px;
+            &.cpu {
+                grid-row: 1;
+            }
+            &.memory {
+                grid-row: 2;
+            }
+        }
+
+        & div {
+            grid-column: 2 / span 3;
+            grid-row: 3;
+        }
+
+       
+
+    }
+
+    & container-item {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+        column-gap: 5px;
+        & > b {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            font-size: 10px;
+        }
+
+        & > a {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+        }
+
+        & > progress {
+            grid-column: 3;
+            width: 50px;
+            &.cpu {
+                grid-row: 1;
+            }
+            &.memory {
+                grid-row: 2;
+            }
+        }
+    }
+}
