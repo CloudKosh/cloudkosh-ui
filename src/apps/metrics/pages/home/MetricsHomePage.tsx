@@ -71,7 +71,7 @@ export default class MetricsHomePage extends ContentPage {
             if(lastID) {
                 q = q.where({ lastID }, (p) => (x) => x.logItemID > p.lastID);
             } else {
-                size = 100;
+                size = 200;
             }
             
             const items = lastID

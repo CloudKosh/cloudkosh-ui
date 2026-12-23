@@ -110,7 +110,10 @@ export default function LogItemNode({ item, ... a}: ILogItemParams) {
 
     let className = item.type ?? "info";
 
-    if(item.error || /error/i.test(item.lines)) {
+    if(item.error
+        || /error/i.test(item.lines)
+        || (/\d+/i.test(item.status) && Number(item.status) >= 399)
+    ) {
         className += " error";
     } else if (/warn/i.test(item.lines)) {
         className += " warn";

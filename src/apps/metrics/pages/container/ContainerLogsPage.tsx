@@ -6,6 +6,7 @@ import { ILogItem, LogItem } from "../../../../model/model.js";
 import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
 import LogItemNode from "./LogItemNode.js";
+import MetricsCommands from "../../commands/MetricsCommands.js";
 
 export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serverID, container }> {
 
@@ -23,6 +24,22 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
     async init() {
 
         this.title = `${this.parameters.serverID}/${this.parameters.container} (${this.parameters.metricGroupID})`;
+
+        this.titleRenderer = () => <div styler-display="inline-flex" styler-align-items="center" styler-gap="5px">
+            <span text={`${this.parameters.serverID}/${this.parameters.container} (${this.parameters.metricGroupID})`}/>
+            <a
+                title="Close"
+                data-click-event="route"
+                href={MetricsCommands.metrics.displayRoute({ metricGroupID: this.parameters.metricGroupID })}><i
+                class="fa fa-times"
+                styler-border-radius="9999px"
+                styler-background-color="white"
+                styler-font-size="10px"
+                styler-padding="5px"
+                styler-aspect-ratio="1"
+                styler-color="orangered"/>
+                </a>
+        </div>;
 
         this.renderer = <div>
             <div>
