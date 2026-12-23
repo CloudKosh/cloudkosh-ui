@@ -6,6 +6,20 @@ drawer-menu {
     display: grid;
     grid-template-rows: auto 1fr;
 
+    & input[type=search] {
+        border: none;
+    }
+
+    & .servers {
+        &[search-filter] {
+            & details, & [data-item-index] {
+                &:not(:has([search-filter])) {
+                    display: none;
+                }
+            }
+        }
+    }
+
     & > .header, & > header {
         grid-row: 1;
         padding: 10px;

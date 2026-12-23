@@ -17,6 +17,8 @@ export default class MetricsDrawer extends Drawer {
 
     private metricGroupID: number = null;
 
+    private repeater: AtomRepeater;
+
     constructor(app, e = document.createElement("drawer-menu")) {
         super(app, e);
     }
@@ -32,7 +34,12 @@ export default class MetricsDrawer extends Drawer {
                 {/* <NamespaceDropDown
                     value={Bind.twoWaysImmediate(() => this.namespaceID)}
                     /> */}
+                <input
+                    type="search"
+                    event-input={(e: InputEvent) => this.filter(e.target as HTMLInputElement)} />
                 <AtomRepeater
+                    class="servers"
+                    presenter={Bind.presenter((c) => this.repeater = c)}
                     items={Bind.oneWayAsync((c, e, cancelToken) =>
                         this.metricService.loadServers(this.metricGroupID, cancelToken) )}
                     itemRenderer={(server: IServerMetric) => <details open={true}>
@@ -80,5 +87,25 @@ export default class MetricsDrawer extends Drawer {
             </section>
         </div>;
         
+    }
+
+    filter(e: HTMLInputElement) {
+        if(!e.value) {
+            this.repeater.element.removeAttribute("search-filter");
+            return;
+        }
+
+        const s = e.value.toLowerCase();
+
+        for(const node of this.repeater.element.querySelectorAll("a,summary,label")) {
+            if(node.textContent.toLowerCase().includes(s)) {
+                node.setAttribute("search-filter", "show");
+            } else {
+                node.removeAttribute("search-filter");
+            }
+        }
+
+        this.repeater.element.setAttribute("search-filter", "yes");
+
     }
 }
