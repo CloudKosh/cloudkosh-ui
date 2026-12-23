@@ -59,6 +59,11 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
     }
 
     async loadItems() {
+
+        if(this.cancelToken?.cancelled) {
+            return;
+        }
+
         const { serverID, container, metricGroupID } = this.parameters;
         let q = this.entityService.query(LogItem);
 

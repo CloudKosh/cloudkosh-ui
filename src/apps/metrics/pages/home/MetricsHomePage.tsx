@@ -59,6 +59,11 @@ export default class MetricsHomePage extends ContentPage {
     }
 
     async loadItems() {
+
+        if(this.cancelToken?.cancelled) {
+            return;
+        }
+
         let q = this.entityService.query(LogItem);
 
         for(;;) {
