@@ -2,10 +2,12 @@ log-item {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 5px;
+    max-width: 100%;
+    overflow: hidden;
 
     & > * {
         grid-column: 2;
-        word-break: overflow-break;
+        word-break: break-word;
     }
 
     & > time {
@@ -18,6 +20,8 @@ log-item {
 
 log-node {
     display: block;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 log-separator {

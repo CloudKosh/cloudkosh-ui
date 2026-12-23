@@ -24,7 +24,7 @@
     "@web-atoms/date-time": "^3.0.19",
     "@web-atoms/email-dom": "^1.1.5",
     "@web-atoms/entity": "^2.6.15",
-    "@web-atoms/web-controls": "^2.6.26",
+    "@web-atoms/web-controls": "^2.6.27",
     "reflect-metadata": "^0.2.2",
     "tslib": "^2.8.1"
   },
