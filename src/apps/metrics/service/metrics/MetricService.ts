@@ -22,7 +22,7 @@ export default class MetricService {
         clearInterval(this.interval);
         this.data = new MetricsDb(this.entityService, metricGroupID);
         await this.data.loadContainers();
-        this.interval = setInterval(() => this.data.loadContainers(), 15000);
+        this.interval = setInterval(() => this.data.loadContainers().catch(console.error), 15000);
         return this.data.servers;
     }
 
