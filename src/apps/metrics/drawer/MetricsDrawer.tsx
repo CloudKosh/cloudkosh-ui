@@ -1,7 +1,6 @@
 import XNode from "@web-atoms/core/dist/core/XNode.js";
 import { Drawer } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.js";
 
-import MenuItem from "../../../core/controls/menu/MenuItem.js";
 import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import MetricService from "../service/metrics/MetricService.js";
@@ -28,12 +27,6 @@ export default class MetricsDrawer extends Drawer {
         this.renderer = <div styler-padding="5px">
             <header>CloudKosh Metrics</header>
             <section>
-                <MenuItem
-                    label="Home"
-                    />
-                {/* <NamespaceDropDown
-                    value={Bind.twoWaysImmediate(() => this.namespaceID)}
-                    /> */}
                 <input
                     type="search"
                     event-input={(e: InputEvent) => this.filter(e.target as HTMLInputElement)} />

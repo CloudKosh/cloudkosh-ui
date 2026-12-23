@@ -59,6 +59,7 @@ export default abstract class BaseApp extends MobileDesktopApp {
 
         if (this.desktopApp) {
             this.desktopApp.statusBarRenderer = () => <div data-layout="row">
+                <a href="/">Home</a>
                 { currentUser.roles?.find((x) => /^admin/i.test(x)) && <a href="/admin" target="_blank">Admin Tools</a> }
                 <div title={currentUser.emailAddress} data-layout="row">
                     <i class="fas fa-user fa-xs"/>
@@ -75,6 +76,7 @@ export default abstract class BaseApp extends MobileDesktopApp {
     protected abstract openLoginPage();
 
     protected abstract openDefaultPage();
+    
 
 }
 
