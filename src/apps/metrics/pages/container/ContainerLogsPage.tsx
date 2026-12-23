@@ -8,6 +8,7 @@ import DateTime from "@web-atoms/date-time/dist/DateTime.js";
 import Terminal from "../../../../core/terminal/Terminal.js";
 import Bind from "@web-atoms/core/dist/core/Bind.js";
 import LogNode from "./LogNode.js";
+import { DateFormats } from "../../../../core/DateFormats.js";
 
 export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serverID, container }> {
 
@@ -58,7 +59,7 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
         if(json) {
             return <log-item class={className}>
                 <time
-                    text={DateTime.from(x.time).time}/>
+                    text={DateFormats.timeShort(x.time)}/>
                 <LogNode
                     json={json}/>
             </log-item>;
@@ -68,7 +69,7 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
         return <log-item class={className}>
             <time
                 styler-grid-column="1"
-                text={DateTime.from(x.time).time}/>
+                text={DateFormats.timeShort(x.time)}/>
             <div
                 styler-grid-column="2"
                 innerHTML={Terminal.parse(x.lines ?? "")}></div>
