@@ -15,6 +15,7 @@ export default class LogRepeater extends AtomRepeater {
     constructor(app, e = document.createElement("log-repeater")) {
         super(app, e);
         this.autoScroll = true;
+
         this.footerRenderer = () => <i
             event-click={() => this.autoScroll = !this.autoScroll}
             styler-cursor="pointer"
@@ -22,8 +23,7 @@ export default class LogRepeater extends AtomRepeater {
             class="fa-duotone fa-solid fa-angles-down"/>;
         this.footer = true;
 
-
-        window.addEventListener("scroll", () => {
+        const onScroll = (e) => {
             if(this.scrolling) {
                 return;
             }
@@ -37,7 +37,15 @@ export default class LogRepeater extends AtomRepeater {
                 this.autoScroll = (current.scrollTop + current.clientHeight) === current.scrollHeight;
             }
             
-        }, { passive: true });
+        };
+
+
+        window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+        this.registerDisposable({
+            dispose() {
+                window.removeEventListener("scroll", onScroll, { capture: true });
+            }
+        });
 
         this.bindEvent(this.element, "itemsUpdated", () => {
             if(!this.autoScroll) {
