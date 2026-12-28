@@ -1,14 +1,13 @@
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
-import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
 import { ContentPage } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.js";
 import EntityService from "../../../../core/EntityService.js";
 import { ILogItem, LogItem } from "../../../../model/model.js";
-import Bind from "@web-atoms/core/dist/core/Bind.js";
 import XNode from "@web-atoms/core/dist/core/XNode.js";
 import LogItemNode from "../container/LogItemNode.js";
 import MetricsCommands from "../../commands/MetricsCommands.js";
 
 import "./MetricsHomePage.local.css";
+import LogRepeater from "../../../../core/controls/log-repeater/LogRepeater.js";
 
 type ILogInfo = {
     header: ILogItem;
@@ -27,8 +26,6 @@ export default class MetricsHomePage extends ContentPage {
 
     private items = [] as ILogInfo[];
     
-    private repeater: AtomRepeater;
-
     private lastItem: ILogItem;
     
 
@@ -38,9 +35,8 @@ export default class MetricsHomePage extends ContentPage {
 
         this.renderer = <div>
             <div>
-                <AtomRepeater
+                <LogRepeater
                     class="log-items"
-                    presenter={Bind.presenter((c) => this.repeater = c)}
                     items={this.items}
                     itemRenderer={(x) => x.header
                         ? <header>
@@ -135,9 +131,6 @@ export default class MetricsHomePage extends ContentPage {
         if(!last) {
             return;
         }
-        setTimeout(() => {
-            this.repeater.elementForItem(last)?.scrollIntoView();
-        }, 10);
 
     }
 }

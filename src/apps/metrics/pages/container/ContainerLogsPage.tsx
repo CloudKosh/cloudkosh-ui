@@ -3,10 +3,9 @@ import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import { ContentPage } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.js";
 import EntityService from "../../../../core/EntityService.js";
 import { ILogItem, LogItem } from "../../../../model/model.js";
-import AtomRepeater from "@web-atoms/web-controls/dist/basic/AtomRepeater.js";
-import Bind from "@web-atoms/core/dist/core/Bind.js";
 import LogItemNode from "./LogItemNode.js";
 import MetricsCommands from "../../commands/MetricsCommands.js";
+import LogRepeater from "../../../../core/controls/log-repeater/LogRepeater.js";
 
 export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serverID, container }> {
 
@@ -19,8 +18,6 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
 
     private items = [] as ILogItem[];
     
-    private repeater: AtomRepeater;
-
     async init() {
 
         this.title = `${this.parameters.serverID}/${this.parameters.container} (${this.parameters.metricGroupID})`;
@@ -43,8 +40,7 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
 
         this.renderer = <div>
             <div>
-                <AtomRepeater
-                    presenter={Bind.presenter((c) => this.repeater = c)}
+                <LogRepeater
                     items={this.items}
                     itemRenderer={(x) => <LogItemNode item={x}/>}
                     styler-font-family="monospace"
@@ -103,10 +99,6 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
             this.lastID = lastID = last.logItemID;
 
             this.items.addAll(items.items);
-            setTimeout(() => {
-                this.repeater.elementForItem(last)?.scrollIntoView();
-            }, 10);
-
             if(!more) {
                 break;
             }
