@@ -34,9 +34,7 @@ export default class LogRepeater extends AtomRepeater {
             }
 
             if(current) {
-                if(current.scrollTop + current.clientHeight != current.scrollHeight) {
-                    this.autoScroll = false;
-                }
+                this.autoScroll = (current.scrollTop + current.clientHeight) === current.scrollHeight;
             }
             
         }, { passive: true });
