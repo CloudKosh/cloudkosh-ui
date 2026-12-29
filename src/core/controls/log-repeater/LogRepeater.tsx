@@ -74,7 +74,7 @@ export default class LogRepeater extends AtomRepeater {
         }
         this.scrolling = true;
         this.elementForItem(last)?.scrollIntoView({ behavior: "instant" });
-        setTimeout(() => this.scrolling = false, 100);
+        setTimeout(() => this.scrolling = false, 500);
     }
 
 }
