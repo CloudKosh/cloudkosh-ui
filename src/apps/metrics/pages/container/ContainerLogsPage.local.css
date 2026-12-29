@@ -1,0 +1,12 @@
+.container-logs-page {
+    & [data-page-element=title] {
+        & .button {
+            border-radius: 9999px;
+            background-color:white;
+            font-size: 10px;
+            padding: 5px;
+            aspect-ratio: 1;
+            color:orangered;
+        }
+    }
+}

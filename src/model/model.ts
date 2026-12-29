@@ -1558,7 +1558,6 @@ export const LogItem: IModel<ILogItem,any,any> = new Model<ILogItem>(
 "name": "userAgent",
 "type": "string",
 "dataType": "Char",
-"length": 200,
 "default": [
 "userAgent",
 "\"\""
@@ -1889,6 +1888,7 @@ export interface IServerMetric extends IClrEntity {
 	memoryLimit?: number | null;
 	dateUpdated?: DateTime;
 	metricGroup?: IMetricGroup;
+	serverCommands?: ICollection<IServerCommand>;
 	containers?: ICollection<IContainerMetric>;
 }
 
@@ -1983,6 +1983,12 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 "relatedName": "MetricGroup"
 },
 {
+"name": "serverCommands",
+"isCollection": true,
+"isInverse": true,
+"relatedName": "ServerCommand"
+},
+{
 "name": "containers",
 "isCollection": true,
 "isInverse": true,
@@ -1992,6 +1998,142 @@ export const ServerMetric: IModel<IServerMetric,any,any> = new Model<IServerMetr
 }
 );
 modelEntitySchemas["ServerMetric"] = ServerMetric;
+
+export interface IServerCommand extends IClrEntity {
+	readonly commandID?: number;
+	metricGroupID?: number;
+	serverID?: string;
+	containerID?: string | null;
+	type?: "restart-server" | "restart-container" | "stop-container" | "start-container" | "update-container" | "inspect-container";
+	command?: string | null;
+	output?: string | null;
+	status?: string;
+	server?: IServerMetric;
+}
+
+export const ServerCommandTypeArray = [
+{
+"label": "restart-server",
+"value": "restart-server"
+},
+{
+"label": "restart-container",
+"value": "restart-container"
+},
+{
+"label": "stop-container",
+"value": "stop-container"
+},
+{
+"label": "start-container",
+"value": "start-container"
+},
+{
+"label": "update-container",
+"value": "update-container"
+},
+{
+"label": "inspect-container",
+"value": "inspect-container"
+}
+];
+
+export const ServerCommand: IModel<IServerCommand,any,any> = new Model<IServerCommand>(
+"ServerCommand",
+[
+"commandID"
+],
+{ metricGroupID: 0,type: "restart-server",status: "" },
+{
+"name": "server_commands",
+"keys": [
+{
+"name": "commandID",
+"type": "number",
+"generated": "identity",
+"dataType": "BigInt"
+}
+],
+"properties": [
+{
+"name": "metricGroupID",
+"type": "number",
+"dataType": "BigInt",
+"default": [
+"metricGroupID",
+"0"
+]
+},
+{
+"name": "serverID",
+"type": "string",
+"dataType": "Char",
+"length": 400
+},
+{
+"name": "containerID",
+"type": "string",
+"dataType": "Char",
+"length": 200,
+"default": [
+"containerID",
+"\"\""
+]
+},
+{
+"name": "type",
+"type": "string",
+"dataType": "Char",
+"length": 50,
+"default": [
+"type",
+"\"restart-server\""
+]
+},
+{
+"name": "command",
+"type": "string",
+"dataType": "Char",
+"default": [
+"command",
+"\"\""
+]
+},
+{
+"name": "output",
+"type": "string",
+"dataType": "Char",
+"default": [
+"output",
+"\"\""
+]
+},
+{
+"name": "status",
+"type": "string",
+"dataType": "Char",
+"length": 50,
+"default": [
+"status",
+"\"\""
+]
+}
+],
+"relations": [
+{
+"name": "server",
+"fkMap": [
+{
+"fk": "serverID",
+"relatedKey": "metricGroupID"
+}
+],
+"relatedName": "ServerMetric"
+}
+]
+}
+);
+modelEntitySchemas["ServerCommand"] = ServerCommand;
 
 export interface IContainerMetric extends IClrEntity {
 	metricGroupID?: number;
