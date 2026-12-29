@@ -26,6 +26,7 @@ export default class LogRepeater extends AtomRepeater {
             }
             styler-cursor="pointer"
             styler-color={Bind.oneWay(() => this.autoScroll ? "blue" : "gray")}
+            title={Bind.oneWay(() => this.autoScroll ? "Scroll to bottom on" : "Scroll to bottom off")}
             class="fa-duotone fa-solid fa-angles-down"/>;
         this.footer = true;
 
