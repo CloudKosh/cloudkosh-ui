@@ -17,7 +17,13 @@ export default class LogRepeater extends AtomRepeater {
         this.autoScroll = true;
 
         this.footerRenderer = () => <i
-            event-click={() => this.autoScroll = !this.autoScroll}
+            event-click={() => {
+                    this.autoScroll = !this.autoScroll;
+                    if(this.autoScroll) {
+                        this.scrollToLast();
+                    }
+                }
+            }
             styler-cursor="pointer"
             styler-color={Bind.oneWay(() => this.autoScroll ? "blue" : "gray")}
             class="fa-duotone fa-solid fa-angles-down"/>;
@@ -66,8 +72,8 @@ export default class LogRepeater extends AtomRepeater {
             return;
         }
         this.scrolling = true;
-        this.elementForItem(last)?.scrollIntoView();
-        setTimeout(() => this.scrolling = false, 500);
+        this.elementForItem(last)?.scrollIntoView({ behavior: "instant" });
+        setTimeout(() => this.scrolling = false, 100);
     }
 
 }
