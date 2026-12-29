@@ -23,15 +23,13 @@ export default class WebEventSource<T = any> {
 
         this.source.addEventListener("message", this.onMessage);
 
-        if(items) {
 
-            (async () => {
-                for await(const item of this.watch()) {
-                    items.add(item);
-                }
-            })()
-                .catch(console.error);
-        }
+        (async () => {
+            for await(const item of this.watch()) {
+                items.add(item);
+            }
+        })()
+            .catch(console.error);
     }
 
 

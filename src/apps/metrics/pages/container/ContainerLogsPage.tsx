@@ -48,10 +48,11 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
             </div>
         </div>
 
-        const url = new URL("/v1/api/servers/events/stats", location.href);
+        const url = new URL("/v1/api/servers/events/logs", location.href);
         url.searchParams.append("serverID", serverID);
         url.searchParams.append("container", container);
         url.searchParams.append("metricGroupID", metricGroupID);
+        url.searchParams.append("watch", "true");
 
         this.registerDisposable(new WebEventSource(url, this.items));
     }
