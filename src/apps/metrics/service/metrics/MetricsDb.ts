@@ -37,6 +37,11 @@ export default class MetricsDb {
     serverFoldersMap = new Map<string,IContainerFolder>();
     containerMap = new Map<string,IContainerMetric>();
 
+    getContainer(serverID: string, container: string) {
+        const key = `${serverID}/${container}`;
+        return this.containerMap.get(key);
+    }
+
     constructor(
         private readonly entityService: EntityService,
         private readonly metricGroupID: number

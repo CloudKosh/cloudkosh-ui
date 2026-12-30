@@ -18,6 +18,10 @@ export default class MetricService {
     constructor() {
     }
 
+    get(serverID: string, container: string) {
+        return this.data.getContainer(serverID, container);
+    }
+
     async loadServers(metricGroupID: number, cancelToken: CancelToken) {
         clearInterval(this.interval);
         this.data = new MetricsDb(this.entityService, metricGroupID);
