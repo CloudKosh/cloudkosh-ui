@@ -36,6 +36,7 @@ export default class WebEventSource<T = any> {
     [Symbol.dispose]() {
         this.closed = true;
         this.source.removeEventListener("message", this.onMessage);
+        this.source.close();
     }
 
     dispose() {
