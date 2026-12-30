@@ -39,13 +39,13 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
         </div>;
 
         this.renderer = <div>
-            <div>
+            <inverse-scroll>
                 <LogRepeater
                     items={this.items}
                     itemRenderer={(x) => <LogItemNode item={x}/>}
                     styler-font-family="monospace"
                     />
-            </div>
+            </inverse-scroll>
         </div>
 
         const url = new URL("/v1/api/servers/events/logs", location.href);

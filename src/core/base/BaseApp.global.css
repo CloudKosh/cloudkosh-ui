@@ -56,3 +56,11 @@ input {
     border: none;
     border-bottom: solid 1px rgba(145, 145, 145, 0.507);
 }
+
+inverse-scroll {
+    display: flex;
+    flex-direction: column-reverse;
+    overflow-y: auto;
+    position: absolute;
+    inset: 0;
+}

@@ -34,7 +34,7 @@ export default class MetricsHomePage extends ContentPage {
         this.element.className = "metrics-home-page";
 
         this.renderer = <div>
-            <div>
+            <inverse-scroll>
                 <LogRepeater
                     class="log-items"
                     items={this.items}
@@ -47,7 +47,7 @@ export default class MetricsHomePage extends ContentPage {
                         : <LogItemNode item={x.item}/>}
                     styler-font-family="monospace"
                     />
-            </div>
+            </inverse-scroll>
         </div>
 
         await this.loadItems();
