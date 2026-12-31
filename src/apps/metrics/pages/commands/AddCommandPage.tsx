@@ -37,6 +37,8 @@ export default class AddCommandPage extends PopupWindowPage<Partial<IServerComma
     async runCommand() {
         this.model = await this.entityService.save(this.model);
 
+        this.footerRenderer = () => <div/>;
+
         const { commandID } = this.model;
 
         const title = this.model.containerID
@@ -61,15 +63,13 @@ export default class AddCommandPage extends PopupWindowPage<Partial<IServerComma
                         <div styler-color="red">Command {commandID} failed on {title}</div>
                         <pre>{this.model.output}</pre>
                     </div>
-                    break;
+                    return;
                 case "completed":
                     this.renderer = <div>
                         <div>Command {commandID} completed on {title}</div>
                         <pre>{this.model.output}</pre>
                     </div>
-                    break;
-                default:
-                    continue;
+                    return;
             }
         }
     }
