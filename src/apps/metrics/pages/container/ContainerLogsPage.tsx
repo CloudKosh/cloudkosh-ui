@@ -1,6 +1,6 @@
 import XNode from "@web-atoms/core/dist/core/XNode.js";
 import { ContentPage } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.js";
-import { IContainerMetric, ILogItem } from "../../../../model/model.js";
+import { IContainerMetric, ILogItem, ServerCommand } from "../../../../model/model.js";
 import LogItemNode from "./LogItemNode.js";
 import MetricsCommands from "../../commands/MetricsCommands.js";
 import LogRepeater from "../../../../core/controls/log-repeater/LogRepeater.js";
@@ -92,6 +92,15 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
         if(!r) {
             return;
         }
+
+        const { serverID, container } = this.server;
+
+        const cmd = ServerCommand.create({
+            type: isRunning ? "stop-container" : "start-container",
+            serverID,
+            containerID,
+            metricGroupID
+        })
 
         await this.entityService.save({
             ... this.server,
