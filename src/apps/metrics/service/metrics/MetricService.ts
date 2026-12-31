@@ -3,6 +3,7 @@ import MetricsDb from "./MetricsDb.js";
 import { CancelToken } from "@web-atoms/core/dist/core/types.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import EntityService from "../../../../core/EntityService.js";
+import sleep from "../../../../core/sleep.js";
 
 
 @DISingleton()
@@ -18,8 +19,14 @@ export default class MetricService {
     constructor() {
     }
 
-    get(serverID: string, container: string) {
-        return this.data.getContainer(serverID, container);
+    async get(serverID: string, container: string) {
+        for(;;) {
+            const c = this.data?.getContainer(serverID, container);
+            if(c) {
+                return c;
+            }
+            await sleep(1000);
+        }
     }
 
     async loadServers(metricGroupID: number, cancelToken: CancelToken) {

@@ -12,5 +12,6 @@ declare namespace JSX {
         "server-folder":any;
         "container-item": any;
         "inverse-scroll": any;
+        "vertical-menu": any;
     }
 }

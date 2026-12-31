@@ -1,6 +1,6 @@
 import XNode from "@web-atoms/core/dist/core/XNode.js";
 import { ContentPage } from "@web-atoms/web-controls/dist/mobile-app/MobileApp.js";
-import { IContainerMetric, ILogItem, ServerCommand } from "../../../../model/model.js";
+import { IContainerMetric, ILogItem } from "../../../../model/model.js";
 import LogItemNode from "./LogItemNode.js";
 import MetricsCommands from "../../commands/MetricsCommands.js";
 import LogRepeater from "../../../../core/controls/log-repeater/LogRepeater.js";
@@ -9,12 +9,11 @@ import "./ContainerLogsPage.local.css";
 import WebEventSource from "../../../../core/WebEventSource.js";
 import { Inject } from "@web-atoms/core/dist/di/Inject.js";
 import MetricService from "../../service/metrics/MetricService.js";
-import Bind from "@web-atoms/core/dist/core/Bind.js";
-import Action from "@web-atoms/core/dist/view-model/Action.js";
-import PopupService from "@web-atoms/core/dist/web/services/PopupService.js";
-import EntityService from "../../../../core/EntityService.js";
+import InlinePopupButton, { MenuItem } from "@web-atoms/web-controls/dist/basic/PopupButton.js";
+import PageNavigator from "@web-atoms/web-controls/dist/PageNavigator.js";
+import AddCommandPage from "../commands/AddCommandPage.js";
 
-export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serverID, container }> {
+export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serverID, container, version }> {
 
     pre: HTMLPreElement;
 
@@ -23,22 +22,19 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
     @Inject
     private metricService: MetricService;
 
-    @Inject
-    private entityService: EntityService;
-
     private server: IContainerMetric;
     
 
     async init() {
 
 
-        const { serverID, container, metricGroupID } = this.parameters;
+        const { serverID, container, metricGroupID, version } = this.parameters;
 
         this.element.className = "container-logs-page";
 
-        this.title = `${serverID}/${container} (${metricGroupID})`;
+        this.title = `${serverID}/${container} ${version ?? ""} (${metricGroupID})`;
 
-        this.server = this.metricService.get(serverID, container);
+        this.server = await this.metricService.get(serverID, container);
 
         this.titleRenderer = () => <div styler-display="inline-flex" styler-align-items="center" styler-gap="5px">
             <span text={`${serverID}/${container} (${metricGroupID})`}/>
@@ -48,14 +44,29 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
                 href={MetricsCommands.metrics.displayRoute({ metricGroupID })}><i
                 class="button fa fa-times"/>
                 </a>
-
-            <i
-                class={ Bind.oneWay(() => /running/i.test(this.server.status) ? "button fa fa-pause" : "button fa fa-play")}
-                title={ Bind.oneWay(() => /running/i.test(this.server.status) ? "Pause" : "Start")}
-                data-click-event="toggle-play"
-                styler-margin-left="auto"
-                />
         </div>;
+
+        this.actionRenderer = () => <InlinePopupButton
+            anchor-top="parent-bottom"
+            anchor-right="parent-right"
+            data-layout="icon-button"
+            icon="fa-solid fa-ellipsis-vertical"
+            popup={() => <vertical-menu>
+                { /running/i.test(this.server.status)
+                    ? <MenuItem
+                        eventClick={() => this.createContainerCommand("stop-container")}
+                        label="Stop Container"
+                        />
+                    : <MenuItem
+                        data-click-event="start-container"
+                        label="Start Container"
+                        />}
+                <MenuItem
+                    eventClick={() => this.createContainerCommand("restart-container")}
+                    label="Restart Container"
+                    />
+            </vertical-menu>}
+            />
 
         this.renderer = <div>
             <inverse-scroll>
@@ -76,36 +87,14 @@ export default class ContainerLogsPage extends ContentPage<{ metricGroupID, serv
         this.registerDisposable(new WebEventSource(url, this.items));
     }
 
-    @Action({
-        onEvent: "toggle-play"
-    })
-    async togglePlay() {
-        const isRunning = /running/i.test(this.server.status);
-        const message = isRunning
-            ? "You want to pause the container?"
-            : "You want to start the container?";
-        const r = await PopupService.confirm({
-            message,
-            title: "Are you sure?"
-        });
-
-        if(!r) {
-            return;
-        }
-
-        const { serverID, container } = this.server;
-
-        const cmd = ServerCommand.create({
-            type: isRunning ? "stop-container" : "start-container",
+    async createContainerCommand(type: any) {
+        const  { serverID, containerID, metricGroupID } = this.server;
+        await PageNavigator.pushPageForResult(AddCommandPage, {
+            type,
             serverID,
-            containerID,
-            metricGroupID
-        })
-
-        await this.entityService.save({
-            ... this.server,
-
-        })
+            metricGroupID,
+            containerID
+        });
     }
 
 }

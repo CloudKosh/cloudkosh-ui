@@ -2139,6 +2139,7 @@ export interface IContainerMetric extends IClrEntity {
 	metricGroupID?: number;
 	container?: string;
 	serverID?: string;
+	containerID?: string;
 	status?: string | null;
 	cpu?: number | null;
 	memory?: number | null;
