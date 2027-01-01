@@ -18,10 +18,14 @@ export default class WebEventSource<T = any> {
         }
     };
 
-    constructor(url: URL, items: T[]) {
+    private onOpen = () => this.items.clear();
+
+    constructor(url: URL, private items: T[]) {
         this.source = new EventSource(url);
 
         this.source.addEventListener("message", this.onMessage);
+
+        this.source.addEventListener("open", this.onOpen);
 
 
         (async () => {
@@ -35,6 +39,7 @@ export default class WebEventSource<T = any> {
 
     [Symbol.dispose]() {
         this.closed = true;
+        this.source.removeEventListener("open", this.onOpen);
         this.source.removeEventListener("message", this.onMessage);
         this.source.close();
     }
