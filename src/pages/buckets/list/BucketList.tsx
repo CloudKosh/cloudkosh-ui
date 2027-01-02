@@ -84,7 +84,9 @@ export default class BucketListPage extends ContentPage<{ namespace }> {
         search,
         cancelToken
     }) {
-        let q = this.entityService.query(Bucket);
+        const { id } = this.ns;
+        let q = this.entityService.query(Bucket)
+            .where({ id}, (p) => (x) => x.namespaceID === p.id);
         if(search) {
             search = search + "%";
             q = q.where({ search}, (p) => (x) => Sql.text.like(x.name, p.search) );
